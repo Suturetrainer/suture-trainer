@@ -2,7 +2,7 @@
 @font-face{font-family:Figtree;src:url(assets/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Figtree;font-style:italic;src:url(assets/figtree-latin-wght-italic.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Alexandria;src:url(assets/alexandria-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
-:root{color-scheme:light;--navy:#10233f;--blue:#1c5fbf;--skin:#fdd292;--pale:#eaf3fc;--ink:#10203a;--yellow:#fdbd10;--font:Figtree,"Segoe UI",sans-serif;--wound:#b3261e;--white:#fff}
+:root{color-scheme:light;--brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath fill='%23fdbd10' d='M9 18 88 9 70 6l124-3 90 1-22 5 35 2-26 6 24 6-18 5 13 8-30 5 14 6-60 1 12 5-96 2-52 3 16-5-84 4 24-7-32-3 20-6-18-4 16-6-20-6z'/%3E%3C/svg%3E");--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fdbd10' d='M4 13 60 7 48 5l98-3 70 1-14 3 84 0-20 4 34 2-30 4 14 4-66-1 10 4-92-1-70 4 12-5-84 2 16-5-60 0 20-4z'/%3E%3C/svg%3E");--navy:#10233f;--blue:#1c5fbf;--skin:#fdd292;--pale:#eaf3fc;--ink:#10203a;--yellow:#fdbd10;--font:Figtree,"Segoe UI",sans-serif;--wound:#b3261e;--white:#fff}
 /* Everything is sized in rem, so very wide windows get a larger page and not a narrow strip. */
 html{font-size:max(16px,.86vw);scroll-behavior:smooth;scroll-padding-top:5.5rem}
 @view-transition{navigation:auto}
@@ -37,7 +37,7 @@ b{font-weight:700}
 .hero .wrap>*{width:40vw;text-align:start}
 .hero h1{font-style:italic}
 [lang=ar] h1{font-style:normal;line-height:1.35}
-h1 em{display:inline-block;font-style:inherit;padding:0 .28em .04em;margin-inline-start:-.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath fill='%23fdbd10' d='M9 18 88 9 70 6l124-3 90 1-22 5 35 2-26 6 24 6-18 5 13 8-30 5 14 6-60 1 12 5-96 2-52 3 16-5-84 4 24-7-32-3 20-6-18-4 16-6-20-6z'/%3E%3C/svg%3E") 50%/100% 100% no-repeat}
+h1 em,h2 em{display:inline-block;font-style:inherit;padding:0 .28em .04em;margin-inline-start:-.2em;background:var(--brush) 50%/100% 100% no-repeat}
 .hero-img{position:absolute;inset-block:0;inset-inline-end:0;width:54vw;height:100%;object-fit:cover;object-position:50% 18%;-webkit-mask:linear-gradient(to right,transparent,#000 26%);mask:linear-gradient(to right,transparent,#000 26%)}
 [dir=rtl] .hero-img{-webkit-mask-image:linear-gradient(to left,transparent,#000 12%);mask-image:linear-gradient(to left,transparent,#000 12%)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.375rem;margin-top:1.625rem}
@@ -141,9 +141,11 @@ details p{padding-bottom:1.25rem;max-width:66ch}
 .ico.solid{fill:currentColor;stroke:none}
 [dir=rtl] .flip{transform:scaleX(-1)}
 .btn{gap:.6rem;text-align:center}
-.more{display:inline-block;padding:.5rem 0;font-weight:700;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:.35em}
+.more{display:inline-block;padding:.5rem 0;font-weight:700}
+/* Links sit on a thin stroke of the logo's brush; it fills in behind the words on hover. */
+.more,.fix a b,.ways b{padding-inline:.3em;margin-inline-start:-.3em;text-decoration:none;background:var(--stroke) 50% calc(100% - .15em)/100% .6em no-repeat;transition:background-size .15s}
+a.more:hover,a:hover>.more,.cards a:hover .more,.fix a:hover b,.ways a:hover b{background-size:100% 85%}
 em{font-style:inherit}
-h2 em{background:linear-gradient(var(--yellow),var(--yellow)) 0 94%/100% .14em no-repeat}
 ul,ol{list-style:none;padding:0;margin:0}
 section h2{scroll-margin-top:6rem}
 
@@ -262,7 +264,7 @@ section h2{scroll-margin-top:6rem}
 .fix ul{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin:1.5rem 0 0}
 .fix ul>li{scroll-margin-top:6rem}
 .fix img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:1rem}
-.fix a{display:block;text-decoration:none}.fix a b{display:inline-block;margin-top:.8rem;font-size:1.3rem;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:.3em}
+.fix a{display:block;text-decoration:none}.fix a b{display:inline-block;margin-top:.8rem;font-size:1.3rem}
 .fix a:hover img{outline:4px solid var(--yellow)}
 .fix h3{margin:.9rem 0 .5rem;font-size:1.4rem}
 .fix ol{counter-reset:f;display:grid;gap:.5rem}.fix ol li{counter-increment:f;display:grid;grid-template-columns:1.8rem 1fr;gap:.7rem;line-height:1.5}
@@ -281,7 +283,7 @@ section h2{scroll-margin-top:6rem}
 .patterns,.library{padding:3rem 0 3.5rem}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem}
 .cards a{display:flex;flex-direction:column;height:100%;border:1.5px solid #c3d3e6;border-radius:1rem;overflow:hidden;text-decoration:none;transition:border-color .15s}
-.cards a:hover{border-color:var(--ink)}.cards a:hover .more{background:var(--yellow)}
+.cards a:hover{border-color:var(--ink)}
 .cards .skin{position:relative;display:block;height:15rem;padding:1rem}
 .card-text{display:flex;flex-direction:column;align-items:start;flex:1;gap:.35rem;padding:1rem;font-size:.95rem;line-height:1.5}
 .card-text b{font-size:1.12rem;line-height:1.35}
@@ -351,7 +353,7 @@ section h2{scroll-margin-top:6rem}
 .services b{font-size:1.3rem;line-height:1.35}
 .why{background:var(--pale);padding:3.5rem 0}
 .order{background:var(--pale);padding:3rem 0 4rem}
-.ways{margin-top:1.6rem}.ways a{display:block;padding:.75rem .5rem;border-top:1px solid rgb(16 32 58/.25);text-decoration:none}.ways a:hover{background:rgb(16 32 58/.1)}.ways b{display:block;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:2px;text-underline-offset:.3em}
+.ways{margin-top:1.6rem}.ways a{display:block;padding:.75rem .5rem;border-top:1px solid rgb(16 32 58/.25);text-decoration:none}.ways a:hover{background:rgb(16 32 58/.1)}.ways b{display:table}
 .reach{margin-top:1.6rem}.reach a{display:grid;grid-template-columns:auto 1fr;gap:0 1.1rem;padding:1rem .5rem;border-top:1px solid rgb(16 32 58/.25);text-decoration:none}.reach a:hover{background:rgb(16 32 58/.1)}
 .reach .ico{grid-row:span 2;align-self:center;width:2.2rem;height:2.2rem;color:var(--blue)}.reach b{font-size:1.15rem}.reach bdi{justify-self:start}
 textarea{display:block;width:100%;padding:.7rem .9rem;border:2px solid #7b90ab;border-radius:.6rem;background:#fff;color:var(--ink);font:500 1rem/1.5 var(--font);resize:vertical}
