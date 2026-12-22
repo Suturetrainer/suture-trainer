@@ -332,7 +332,7 @@ function syncInterest() {
   if (!form) return;
   if (!asking) $('qty-box').hidden = picked() === 'course';
   $('send').textContent = {
-    starter: L('Order the pack', 'اطلب الشنطة'), refill: L('Order boards', 'اطلب ماكتات'),
+    starter: L('Order Normal', 'اطلب Normal'), pro: L('Order Pro', 'اطلب Pro'), premium: L('Order Premium', 'اطلب Premium'), refill: L('Order boards', 'اطلب ماكتات'),
     question: L('Send my question', 'ابعت سؤالي'),
     course: L('Register my interest', 'سجّل اهتمامي'), institution: L('Request an offer', 'اطلب عرض'),
   }[picked()];

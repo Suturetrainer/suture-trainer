@@ -14,12 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="Suture Trainer">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
 <header class="top"></header>
-<script src="layout.js?v=3"></script>
+<script src="layout.js?v=4"></script>
 
 <main id="main">
 <section class="order">
@@ -28,7 +28,9 @@
         <h1 data-ar="اطلب من <em>أول دفعة</em>">Order from the <em>first batch</em></h1>
         <p class="lead" data-ar="مفيش دفع دلوقتي. هنكلمك على موبايلك لما الشنطة تبقى جاهزة، وساعتها تقرر.">You pay nothing now. We call you when the pack is ready, and you decide then.</p>
         <ul class="ways">
-          <li><a href="?for=starter" data-pick="starter"><b data-ar="الشنطة">The pack</b> <span data-ar="ماكتين وحزام، بسعر متوقع 200 جنيه">Two boards and a belt, expected at EGP&nbsp;200</span></a></li>
+          <li><a href="?for=starter" data-pick="starter"><b lang="en">Normal</b> <span data-ar="ماكتين وحزام، بسعر متوقع 200 جنيه">Two boards and a belt, expected at EGP&nbsp;200</span></a></li>
+          <li><a href="?for=pro" data-pick="pro"><b lang="en">Pro</b> <span data-ar="محتويات Normal ومعاها الأدوات. السعر هيتحدد">Normal plus the instruments. Price to be announced</span></a></li>
+          <li><a href="?for=premium" data-pick="premium"><b lang="en">Premium</b> <span data-ar="Normal و Pro مع بعض. السعر هيتحدد">Normal and Pro together. Price to be announced</span></a></li>
           <li><a href="?for=refill" data-pick="refill"><b data-ar="ماكتات بس">Boards only</b> <span data-ar="للي الماكت بتاعه خلص. السعر لسه بيتحدد">For when yours wears out. Price to be set</span></a></li>
           <li><a href="?for=course" data-pick="course"><b data-ar="كورس عملي">Hands-on course</b> <span data-ar="بنجهّزه مع النقابات واتحادات الطلاب">Being planned with syndicates and student unions</span></a></li>
           <li><a href="?for=institution" data-pick="institution"><b data-ar="جامعة أو مركز">University or centre</b> <span data-ar="ابعت العدد ونرجعلك بعرض">Send a quantity and we reply with an offer</span></a></li>
@@ -39,7 +41,9 @@
         <fieldset>
           <legend data-ar="عايز إيه؟">What would you like?</legend>
           <div class="choices">
-            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span data-ar="الشنطة">The pack</span></label>
+            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span lang="en">Normal</span></label>
+            <label><input type="radio" name="interest" id="i-pro" value="pro"><span lang="en">Pro</span></label>
+            <label><input type="radio" name="interest" id="i-premium" value="premium"><span lang="en">Premium</span></label>
             <label><input type="radio" name="interest" id="i-refill" value="refill"><span data-ar="ماكتات بس">Boards only</span></label>
             <label><input type="radio" name="interest" id="i-course" value="course"><span data-ar="كورس عملي">Hands-on course</span></label>
             <label><input type="radio" name="interest" id="i-institution" value="institution"><span data-ar="جامعة أو مركز">University or centre</span></label>
@@ -66,7 +70,7 @@
 
 <footer></footer>
 <nav class="tabbar" aria-label="App"></nav>
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
