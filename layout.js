@@ -9,7 +9,7 @@
 
   const PAGES = [
     ['./', 'Home', 'الرئيسية', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
-    ['product.html', 'Our product', 'الشنطة', 'M4 8h16v12H4zM8 8V4h8v4'],
+    ['product.html', 'Our packages', 'الباقات', 'M4 8h16v12H4zM8 8V4h8v4'],
     ['how-to-use.html', 'How to use', 'طريقة الاستخدام'],
     ['videos.html', 'Videos', 'الفيديوهات'],
     ['patterns.html', 'Suture patterns', 'الغرز', 'M12 3v18M5 8h14M5 16h14'],
@@ -25,10 +25,9 @@
 
   document.querySelector('header.top').innerHTML = `
     <a class="logo" href="./" dir="ltr">Suture <b>Trainer</b></a>
-    <nav id="menu" aria-label="Main">${PAGES.map(link).join('')}</nav>
+    <nav aria-label="Main">${PAGES.map(link).join('')}</nav>
     <button type="button" class="lang" id="lang" lang="ar">عربي</button>
-    <a class="btn small" href="order.html">${icon(ORDER[3])}<span data-ar="اطلب دلوقتي">Order now</span></a>
-    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">${icon('M4 7h16M4 12h16M4 17h16')}<span class="hide" data-ar="القايمة">Menu</span></button>`;
+    <a class="btn small" href="order.html">${icon(ORDER[3])}<span data-ar="اطلب دلوقتي">Order now</span></a>`;
 
   // app.js puts these in place once the rest of the page exists.
   window.ST_LAYOUT = {
@@ -37,7 +36,7 @@
       <nav aria-label="Footer">${[...PAGES, ORDER].map(link).join('')}<a href="install.html" data-ar="سطّب الأبلكيشن">Install the app</a></nav>
       <ul class="reach"></ul>
     </div>`,
-    tabbar: [PAGES[0], ['patterns.html', 'Practice', 'اتمرّن', PAGES[4][3]], ['product.html', 'Pack', 'الشنطة', PAGES[1][3]], ORDER, PAGES[6]]
+    tabbar: [PAGES[0], ['patterns.html', 'Practice', 'اتمرّن', PAGES[4][3]], ['product.html', 'Packages', 'الباقات', PAGES[1][3]], ['videos.html', 'Videos', 'فيديو', 'M3 5h18v14H3zM10 9v6l5-3z'], ORDER]
       .map(([href, en, ar, d]) => `<a href="${href}" ${href === here ? 'aria-current="page"' : ''}>${icon(d)}<span data-ar="${ar}">${en}</span></a>`).join(''),
   };
 }

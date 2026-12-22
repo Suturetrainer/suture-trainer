@@ -4,7 +4,7 @@ A static site in English and Arabic. There is no build step: host this folder as
 
 - `*.html`: one file per page, with the English text and the Arabic beside it in `data-ar`
 - `layout.js`: the header, footer and app bar that every page shares
-- `app.js`: the practice board, the stitches, the videos page, the language switch, the forms and the install page
+- `app.js`: the stitch game (watch, try, no dots), the stitches, the videos page, the language switch, the forms and the install page
 - `config.js`: the Supabase address and its public key, the video links and the contact numbers
 - `supabase/schema.sql`: the `reservations` table. Visitors can add an order or a question but cannot read any.
 

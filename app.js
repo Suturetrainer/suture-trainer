@@ -93,11 +93,34 @@ function stepText(s, i) {
     : L(`In at the ${far ? 'far' : 'near'} dot`, `ادخل من النقطة ${far ? 'البعيدة' : 'القريبة'}`);
 }
 
-function makePad(box, { onStep, onDone } = {}) {
-  let s, i, busy, run = 0;
-  box.innerHTML = `<div class="code" aria-hidden="true"></div>
+// The whole wound as single moves: every dot and knot, in order.
+function movesOf(s) {
+  const units = [s.code, ...s.repeat], moves = [];
+  units.forEach((code, u) => [...code].forEach((key, n) => {
+    const from = s.joined && u && n === 0 ? units[u - 1].at(-1) : null;
+    moves.push({ code, n, key, unit: u, from, at: s.joined && u ? n + 1 : n, ends: n === code.length - 1 });
+  }));
+  if (s.joined) moves.push({ code: '0', n: 0, key: '0', unit: units.length - 1, at: 0, last: true, ends: true });
+  return moves;
+}
+const knotSpot = m => {
+  if (m.last) return DOTS[8];
+  const pts = [...m.code.slice(0, m.n)].filter(k => k !== '0');
+  if (!pts.length) return [DOTS[m.code[1]][0], DOTS[m.code[1]][1] - 6];
+  const a = DOTS[pts.at(-1)], b = DOTS[pts[0]];
+  return [a[0] + (b[0] - a[0]) * .82, a[1] + (b[1] - a[1]) * .82];
+};
+const spotOf = m => (m.key === '0' ? knotSpot(m) : DOTS[m.key]);
+
+// A board you can stitch. As a game it has three rounds: watch the needle, stitch it, then stitch without the dots.
+// With { game: false } it only plays. `next(stitch)` gives the button shown after the last round.
+function makePad(box, { onStep, onDone, next, game = true } = {}) {
+  let s, moves, i, round = 'watch', run = 0, slips = 0, last = null, tip = [250, 46];
+  box.innerHTML = `${game ? `<div class="rounds" role="group" aria-label="${L('Rounds', 'الجولات')}">
+      <button type="button" data-round="watch">${L('Watch', 'اتفرّج')}</button><button type="button" data-round="try">${L('Try', 'جرّب')}</button><button type="button" data-round="blank">${L('No dots', 'من غير نقط')}</button></div>` : ''}
+    <div class="code" aria-hidden="true"></div>
     <p class="say" role="status"></p>
-    <svg class="pad" viewBox="0 0 380 460" role="group" aria-label="${L('Training board', 'ماكت التدريب')}">
+    <div class="board"><svg class="pad" viewBox="0 0 380 460" role="group" aria-label="${L('Training board', 'ماكت التدريب')}">
       <rect x="4" y="14" width="372" height="442" rx="26" fill="#c98f4a"/>
       <rect x="4" y="4" width="372" height="438" rx="26" fill="#fdd292"/>
       <path class="wound" fill="#b3261e" stroke="#7c1a14" stroke-width="1.5"/>
@@ -105,89 +128,185 @@ function makePad(box, { onStep, onDone } = {}) {
         const near = /\d/.test(k), side = x > 190 ? 1 : -1;
         return `<g class="dot ${near ? 'near' : 'far'}" data-k="${k}" role="button" tabindex="0" aria-label="${L('Dot', 'النقطة')} ${k}">
           <circle class="ring" cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="7" fill="#0b252d"/>
-          <text x="${near ? x + side * 20 : x + side * 28}" y="${near ? y + 28 : y + 7}">${k}</text>
-          <rect class="hit" x="${x - 34 + (near ? 0 : side * 8)}" y="${y - 34}" width="68" height="76" rx="14"/></g>`;
+          <text x="${near ? x + side * 20 : x + side * 28}" y="${near ? y + 28 : y + 7}">${k}</text></g>`;
       }).join('')}</g>
-      <g class="threads" style="pointer-events:none"></g>
-    </svg>
-    <div class="pad-actions"><button type="button" class="knot">${L('Tie the knot', 'اعقد')}</button><button type="button" class="show">${L('Show me', 'ورّيني')}</button><button type="button" class="reset">${L('Start again', 'من الأول')}</button></div>`;
+      <g class="threads"></g>
+      <g class="tie" role="button" tabindex="0" aria-label="${L('Tie the knot', 'اعقد')}"><circle r="19"/><text y="8">0</text></g>
+      <path class="thread tail"/>
+      <g class="needle"><path d="M1 -1A31 31 0 0 0 50 -30" stroke="#3d4f58" stroke-width="6.5"/><path d="M1 -1A31 31 0 0 0 50 -30" stroke="#c9d6dc" stroke-width="2.6"/><path d="M0 0l10 -3.5 -1 6z" fill="#3d4f58" stroke="none"/></g>
+    </svg><div class="over" hidden></div></div>`;
   const q = c => box.querySelector(c);
-  const threads = q('.threads'), wound = q('.wound'), say = q('.say');
-  const add = h => threads.insertAdjacentHTML('beforeend', h);
-  const close = f => wound.setAttribute('d', woundPath(1 - f));
+  const svg = q('.pad'), board = q('.board'), threads = q('.threads'), say = q('.say'), needle = q('.needle'), tail = q('.tail'), tie = q('.tie'), over = q('.over');
+  const close = f => q('.wound').setAttribute('d', woundPath(1 - f));
+  const now = () => moves[i];
+  // Between an odd dot and the next one the needle is under the skin.
+  const under = () => { const m = now(); return !!m && m.key !== '0' && [...m.code.slice(0, m.n)].filter(k => k !== '0').length % 2 === 1; };
 
-  const draw = (code, n, from) => add(strand(code, n, from));
+  function moveNeedle(p) {
+    tip = p;
+    needle.setAttribute('transform', `translate(${p})`);
+    needle.classList.toggle('deep', under());
+    tail.classList.toggle('under', under());
+    const end = [p[0] + 50, p[1] - 30];
+    tail.setAttribute('d', last && now() ? `M${last}Q${(last[0] + end[0]) / 2} ${(last[1] + end[1]) / 2 + 26} ${end}` : '');
+  }
 
   function paint() {
-    const c = s.code[i];
-    q('.code').innerHTML = [...s.code].map((k, n) => `<span class="${n < i ? 'past' : n === i ? 'now' : ''}">${k}</span>`).join('') + (s.sup ? `<span class="sup">${s.sup}</span>` : '');
-    box.querySelectorAll('.dot').forEach(d => d.classList.toggle('next', !busy && d.dataset.k === c));
-    q('.knot').hidden = busy || c !== '0';
-    q('.show').hidden = busy || i > 0;
-    q('.reset').hidden = i === 0;
-    if (c) {
-      say.textContent = c === '0'
-        ? L('Zero means knot. Tap “Tie the knot”.', 'الصفر معناه عقدة. دوس «اعقد».')
-        : `${stepText(s, i)}: ${L('tap', 'دوس على')} ${c}`;
+    const m = now(), shown = m || moves.at(-1), playing = round !== 'watch';
+    const code = shown.last ? moves[moves.length - 2].code + '0' : shown.code, n = shown.last ? code.length - 1 : shown.n;
+    q('.code').innerHTML = [...code].map((k, c) => `<span class="${!m || c < n ? 'past' : c === n ? 'now' : ''}">${k}</span>`).join('') + (s.sup && !shown.unit ? `<span class="sup">${s.sup}</span>` : '');
+    box.querySelectorAll('.dot').forEach(d => { d.classList.remove('hint'); d.classList.toggle('next', !!m && d.dataset.k === m.key); });
+    tie.classList.toggle('on', m?.key === '0');
+    if (m?.key === '0') tie.setAttribute('transform', `translate(${spotOf(m)})`);
+    if (m) {
+      const step = m.last ? L('Tie the last knot', 'اعقد آخر عقدة') : stepText(m, m.n);
+      say.textContent = !playing ? `${m.key}: ${step}`
+        : round === 'blank' ? `${step}: ${m.key === '0' ? L('the yellow 0', 'الصفر الأصفر') : L(`where is ${m.key}?`, `فين ${m.key}؟`)}`
+        : `${step}: ${L('take the needle to', 'ودّي الإبرة على')} ${m.key}`;
     }
-    onStep?.(i);
+    needle.style.display = m ? '' : 'none';
+    board.classList.toggle('playing', playing && !!m);
+    onStep?.(m ? m.at : -1);
   }
 
-  async function advance() {
-    const mine = run;
-    draw(s.code, i);
+  // Makes the current move and gets ready for the next one.
+  function stitch() {
+    const m = now();
+    threads.insertAdjacentHTML('beforeend', m.last ? knotAt(DOTS[8]) : strand(m.code, m.n, m.from));
+    last = spotOf(m);
+    if (m.ends) close((m.unit + 1) / (s.repeat.length + 1));
     i++;
-    if (i < s.code.length) return paint();
-    busy = true;
-    const parts = s.repeat.length + 1;
-    close(1 / parts);
-    paint();
-    say.textContent = L('Now repeat the code to the end of the wound', 'ونكرر نفس الكود لآخر الجرح');
-    let last = s.joined && s.code.at(-1);
-    for (const [r, code] of s.repeat.entries()) {
-      for (let n = 0; n < code.length; n++) {
-        await wait(230);
-        if (mine !== run) return;
-        draw(code, n, n === 0 && last);
-      }
-      close((r + 2) / parts);
-    }
-    if (s.joined) { await wait(230); if (mine !== run) return; add(knotAt(DOTS[8])); }
+    paint(); moveNeedle(tip);
+    if (!now() && round !== 'watch') finish();
+  }
+
+  function panel(title, buttons) {
+    if (!game) return;
+    over.innerHTML = `<p>${title}</p>` + buttons.map((b, n) => (b.href
+      ? `<a class="btn" href="${b.href}">${b.label}</a>`
+      : `<button type="button" class="btn ${n ? 'line' : ''}" data-n="${n}">${b.label}</button>`)).join('');
+    over.querySelectorAll('button').forEach(b => { b.onclick = buttons[b.dataset.n].go; });
+    over.hidden = false;
+  }
+
+  function finish() {
     onDone?.(s);
-    say.textContent = s.id === 'interrupted'
-      ? L('You just read your first suture code, and the wound is closed.', 'كده قريت أول كود خياطة ليك، والجرح اتقفل.')
-      : L('The wound is closed. Try another stitch.', 'الجرح اتقفل. جرّب غرزة تانية.');
+    const clean = slips === 0;
+    const score = clean ? L('Closed without a slip!', 'الجرح اتقفل من غير ولا غلطة!')
+      : L(`Closed, with ${slips} ${slips === 1 ? 'slip' : 'slips'}.`, `الجرح اتقفل. عدد الغلطات: ${slips}`);
+    say.textContent = score;
+    const again = { label: L('Again', 'تاني'), go: () => start(round) };
+    if (round === 'try') panel(score, [{ label: L('Now without dots', 'دلوقتي من غير نقط'), go: () => start('blank') }, again]);
+    else panel(clean ? L('You did it from memory!', 'عملتها من الذاكرة!') : score, [...(next ? [next(s)] : []), again]);
   }
 
-  function load(next) {
-    run++; s = next || s; i = 0; busy = false;
-    threads.innerHTML = ''; close(0); paint();
+  function reset() {
+    run++; i = 0; slips = 0; last = null;
+    moves = movesOf(s);
+    threads.innerHTML = ''; over.hidden = true; close(0);
+    box.querySelectorAll('.rounds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.round === round));
+    board.classList.toggle('blank', round === 'blank');
+    paint(); moveNeedle([250, 46]);
   }
 
-  function press(d) {
-    if (busy || i >= s.code.length) return;
-    if (d.dataset.k === s.code[i]) return advance();
-    d.classList.remove('wrong'); void d.getBoundingClientRect(); d.classList.add('wrong');
-    say.textContent = s.code[i] === '0' ? L('The needle is done. Tap “Tie the knot”.', 'الإبرة خلصت طريقها. دوس «اعقد».')
-      : L(`That is ${d.dataset.k}. The code asks for ${s.code[i]}.`, `دي ${d.dataset.k}. الكود عايز ${s.code[i]}.`);
+  // Glides the needle to a point. Gives false if another round has started meanwhile.
+  function glide(to, ms) {
+    const mine = run, from = tip, t0 = performance.now();
+    return new Promise(done => {
+      if (calm) { moveNeedle(to); done(true); return; }
+      const frame = t => {
+        if (mine !== run) return done(false);
+        const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = k * k * (3 - 2 * k);
+        moveNeedle([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]);
+        if (k < 1) requestAnimationFrame(frame); else done(true);
+      };
+      requestAnimationFrame(frame);
+    });
   }
-  q('.dots').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) press(d); });
-  q('.dots').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); press(e.target.closest('.dot'));
-  });
-  q('.knot').onclick = () => { if (!busy && s.code[i] === '0') advance(); };
-  q('.reset').onclick = () => load();
-  async function play() {
+
+  // On a phone, brings the whole board above the bottom bar.
+  function fit() {
+    if (game && innerWidth <= 720 && board.getBoundingClientRect().bottom > innerHeight - 66) box.scrollIntoView({ block: 'start' });
+  }
+
+  async function watch() {
+    round = 'watch'; reset(); fit();
     const mine = run;
-    while (mine === run && i < s.code.length) { advance(); await wait(850); }
+    await wait(500);
+    while (mine === run && now()) {
+      const slow = !now().unit; // the first stitch is shown slowly, the rest of the wound faster
+      if (!await glide(spotOf(now()), slow ? 1300 : 480)) return;
+      stitch();
+      await wait(slow ? 450 : 90);
+    }
+    if (mine !== run) return;
+    say.textContent = L('That is the whole wound.', 'كده الجرح كله اتقفل.');
+    panel(L('Your turn', 'دورك'), [{ label: L('Try', 'جرّب إنت'), go: () => start('try') }, { label: L('Watch again', 'اتفرّج تاني'), go: watch }]);
   }
-  q('.show').onclick = play;
+
+  function start(r) {
+    if (r === 'watch') return watch();
+    round = r; reset(); fit();
+  }
+
+  /* The pointer is the needle: click or tap a dot, or hold and draw the needle through the dots. */
+  const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const point = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  const live = () => round !== 'watch' && now();
+  const buzz = ms => navigator.vibrate?.(ms);
+
+  function wrong(key) {
+    const m = now(), dot = box.querySelector(`.dot[data-k="${key}"]`), right = box.querySelector(`.dot[data-k="${m.key}"]`);
+    slips++; buzz(40);
+    dot.classList.remove('wrong'); void dot.getBoundingClientRect(); dot.classList.add('wrong');
+    right?.classList.add('hint');
+    say.textContent = m.key === '0' ? L('The needle is done here. Tap the yellow 0.', 'الإبرة خلصت هنا. دوس على الصفر الأصفر.')
+      : L(`That is ${key}. The code asks for ${m.key}.`, `دي ${key}. الكود عايز ${m.key}.`);
+  }
+  function press(key) {
+    if (!live()) return;
+    if (key === now().key) { buzz(12); stitch(); } else if (key !== '0') wrong(key);
+  }
+  function drop(p) {
+    if (!live()) return;
+    if (far(p, spotOf(now())) < 34) return press(now().key);
+    if (last && far(p, last) < 24) return;
+    const hit = Object.keys(DOTS).map(k => [far(p, DOTS[k]), k]).sort((a, b) => a[0] - b[0])[0];
+    if (hit[0] < 34) press(hit[1]);
+  }
+
+  let held = null;
+  svg.addEventListener('pointerdown', e => {
+    if (!live() || !e.isPrimary) return;
+    svg.setPointerCapture(e.pointerId);
+    held = { at: point(e), dragged: false };
+    moveNeedle(held.at);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!live() || !e.isPrimary) return;
+    const p = point(e);
+    if (held && far(p, held.at) > 9) held.dragged = true;
+    // Under a finger the needle sits a little higher, so it stays in sight.
+    if (held?.dragged && e.pointerType === 'touch') p[1] -= 46;
+    moveNeedle(p);
+    if (held?.dragged && far(p, spotOf(now())) < 15 && !(last && far(spotOf(now()), last) < 24)) press(now().key);
+  });
+  svg.addEventListener('pointerup', () => { if (held) { held = null; drop(tip); } });
+  svg.addEventListener('pointercancel', () => { held = null; });
+  // Keyboards and screen readers use the dots as buttons.
+  svg.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); press(e.target.dataset.k || '0');
+  });
+  svg.addEventListener('click', e => { const t = e.target.closest('.dot,.tie'); if (e.detail === 0 && t) press(t.dataset.k || '0'); });
+  if (game) q('.rounds').onclick = e => { const b = e.target.closest('button'); if (b) start(b.dataset.round); };
+
   return {
-    load, play,
+    load(to) { s = to; round = 'watch'; reset(); },
+    play: watch,
     stop: () => { run++; },
-    // Shows a finished code at once, with nothing left to tap.
-    still(code) { run++; busy = true; threads.innerHTML = ''; close(0); [...code].forEach((_, n) => draw(code, n)); paint(); },
+    // Shows a finished code at once, with nothing left to do.
+    still(code) { reset(); [...code].forEach((_, n) => threads.insertAdjacentHTML('beforeend', strand(code, n))); i = moves.length; paint(); moveNeedle(tip); },
   };
 }
 
@@ -226,7 +345,6 @@ function renderStitchLinks() {
 
 /* ---------- One stitch: stitch.html?s=vertical ---------- */
 const current = byId(query.get('s')) || STITCHES[0];
-let autoplay = query.has('play');
 function renderPractice() {
   if (!$('lab-pad')) return;
   const s = current, at = STITCHES.indexOf(s), prev = STITCHES[at - 1], next = STITCHES[at + 1];
@@ -239,6 +357,7 @@ function renderPractice() {
   $('pager').innerHTML = (prev ? `<a class="btn line" href="${stitchUrl(prev)}">${L('Previous', 'اللي قبلها')}: ${L(prev.en, prev.ar)}</a>` : `<a class="btn line" href="patterns.html">${L('All patterns', 'كل الغرز')}</a>`)
     + (next ? `<a class="btn" href="${stitchUrl(next)}">${L('Next', 'اللي بعدها')}: ${L(next.en, next.ar)}</a>` : `<a class="btn" href="order.html">${L('Practise on the real board', 'اتمرّن على الماكت الحقيقي')}</a>`);
   const lab = newPad($('lab-pad'), {
+    next: () => (next ? { label: `${L('Next', 'اللي بعدها')}: ${L(next.en, next.ar)}`, href: stitchUrl(next) } : { label: L('Practise on the real board', 'اتمرّن على الماكت الحقيقي'), href: 'order.html' }),
     onStep: n => document.querySelectorAll('#info li').forEach((li, k) => li.classList.toggle('on', k === n)),
     onDone: () => {
       done.add(s.id); store.set('st-done', [...done].join(','));
@@ -246,7 +365,7 @@ function renderPractice() {
     },
   });
   lab.load(s);
-  if (autoplay) { autoplay = false; lab.play(); }
+  lab.play();
 }
 
 /* ---------- The signs on the board: how-to-use.html ---------- */
@@ -262,7 +381,7 @@ function showSign(id) {
 }
 function renderSigns() {
   if (!$('key-pad')) return;
-  keyPad = newPad($('key-pad'));
+  keyPad = newPad($('key-pad'), { game: false });
   showSign(sign);
 }
 if ($('signs')) {
@@ -271,10 +390,20 @@ if ($('signs')) {
 }
 
 /* ---------- Demo board and video library ---------- */
+function playDemo(id) {
+  demoId = id;
+  document.querySelectorAll('#playlist button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  demo.load(byId(id)); demo.play();
+}
 let demo, demoId = $('demo-pad')?.dataset.s, demoSeen = false;
 function renderDemo() {
   if (!$('demo-pad')) return;
-  demo = newPad($('demo-pad'));
+  demo = newPad($('demo-pad'), {
+    next: s => ($('playlist')
+      ? { label: L('Next stitch', 'الغرزة اللي بعدها'), go: () => playDemo(STITCHES[(STITCHES.indexOf(s) + 1) % STITCHES.length].id) }
+      : { label: L('More stitches', 'غرز تانية'), href: 'patterns.html' }),
+    onDone: s => { done.add(s.id); store.set('st-done', [...done].join(',')); },
+  });
   demo.load(byId(demoId));
   if (demoSeen) demo.play();
   if (!$('playlist')) return;
@@ -291,16 +420,14 @@ if ($('playlist')) {
   $('playlist').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    demoId = b.dataset.id;
-    document.querySelectorAll('#playlist button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    demo.load(byId(demoId)); demo.play();
+    playDemo(b.dataset.id);
     if (innerWidth <= 1180) $('demo-pad').scrollIntoView({ block: 'center' });
   };
 }
 
 const VIDEOS = window.ST_VIDEOS || {};
 const LIBRARY = [
-  { en: 'Suture techniques', ar: 'الغرز', items: STITCHES.map(s => ({ id: s.id, en: s.en, ar: s.ar, art: () => stitchArt(s), board: `${stitchUrl(s)}&play` })) },
+  { en: 'Suture techniques', ar: 'الغرز', items: STITCHES.map(s => ({ id: s.id, en: s.en, ar: s.ar, art: () => stitchArt(s), board: `${stitchUrl(s)}` })) },
   { en: 'The kit and the code', ar: 'الشنطة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
     { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
@@ -331,6 +458,7 @@ const picked = () => form.elements.interest.value;
 function syncInterest() {
   if (!form) return;
   if (!asking) $('qty-box').hidden = picked() === 'course';
+  if ($('pick-note')) $('pick-note').textContent = document.querySelector(`[data-pick="${picked()}"] span`).textContent;
   $('send').textContent = {
     starter: L('Order Normal', 'اطلب Normal'), pro: L('Order Pro', 'اطلب Pro'), premium: L('Order Premium', 'اطلب Premium'), refill: L('Order boards', 'اطلب ماكتات'),
     question: L('Send my question', 'ابعت سؤالي'),
@@ -430,14 +558,31 @@ if ('serviceWorker' in navigator && !preview) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* the site still works, just not offline */ });
 }
 
-/* ---------- Phone menu ---------- */
-$('menu-btn').onclick = () => {
-  const open = document.querySelector('.top').classList.toggle('open');
-  $('menu-btn').setAttribute('aria-expanded', open);
-};
-addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.querySelector('.top.open')) { $('menu-btn').click(); $('menu-btn').focus(); }
-});
+/* ---------- Long pages become tabs on a phone ---------- */
+const parts = [...document.querySelectorAll('[data-tab]')];
+let partBar;
+function showPart(name) {
+  parts.forEach(p => p.classList.toggle('off', p.dataset.tab !== name));
+  partBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.name === name));
+}
+function openHash() {
+  const target = location.hash && $(location.hash.slice(1));
+  if (!target) return;
+  const part = target.closest('[data-tab]');
+  if (part) showPart(part.dataset.tab);
+  target.scrollIntoView({ block: 'center', inline: 'center' });
+}
+if (parts.length) {
+  const names = new Map(parts.map(p => [p.dataset.tab, p.dataset.tabAr]));
+  partBar = document.createElement('div');
+  partBar.className = 'parts';
+  partBar.setAttribute('role', 'group');
+  partBar.innerHTML = [...names].map(([en, ar]) => `<button type="button" data-name="${en}" data-ar="${ar}">${en}</button>`).join('');
+  parts[0].before(partBar);
+  partBar.onclick = e => { const b = e.target.closest('button'); if (b) showPart(b.dataset.name); };
+  showPart(parts[0].dataset.tab);
+}
+addEventListener('hashchange', openHash);
 
 /* ---------- English and Arabic ---------- */
 // English lives in the HTML; each translated element carries its Arabic in data-ar.
@@ -451,6 +596,9 @@ function setLang(next) {
   alts.forEach(([el, en, ar]) => { el.alt = L(en, ar); });
   $('lang').textContent = L('عربي', 'English');
   $('lang').lang = L('ar', 'en');
+  // On a phone the menu slides sideways: keep the open page's button in view.
+  const nav = document.querySelector('.top nav'), here = nav.querySelector('[aria-current]');
+  if (here) nav.scrollLeft += here.getBoundingClientRect().left + here.offsetWidth / 2 - innerWidth / 2;
   document.querySelectorAll('.err').forEach(p => { p.textContent = ''; });
   pads.splice(0).forEach(p => p.stop());
   renderStitchLinks(); renderPractice(); renderSigns(); renderDemo(); renderLibrary(); showProgress(); syncInterest();
@@ -462,5 +610,5 @@ $('lang').onclick = () => {
 setLang(document.documentElement.lang); // layout.js has already read the saved choice
 document.documentElement.classList.add('ready');
 // The stitch pictures are drawn after loading, so go to the linked part once they are in place.
-if (location.hash) $(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+openHash();
 }
