@@ -3,7 +3,7 @@
   "name": "Suture Trainer",
   "short_name": "Suture Trainer",
   "description": "Practise suture patterns by code, and order your training pack.",
-  "start_url": "./#practice",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#042a34",
@@ -15,7 +15,7 @@
     { "src": "assets/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Practise a stitch", "url": "./#practice" },
-    { "name": "Order the pack", "url": "./#order" }
+    { "name": "Practise a stitch", "url": "./patterns.html" },
+    { "name": "Order the pack", "url": "./order.html" }
   ]
 }

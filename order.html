@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title data-ar="اطلب | Suture Trainer">Order | Suture Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Order the Suture Trainer pack from the first batch. You pay nothing now.">
+<meta name="theme-color" content="#042a34">
+<meta property="og:title" content="Order | Suture Trainer">
+<meta property="og:description" content="Order the Suture Trainer pack from the first batch. You pay nothing now.">
+<meta property="og:image" content="https://suturetrainer.github.io/suture-trainer/assets/hero.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app-180.png">
+<meta name="apple-mobile-web-app-title" content="Suture Trainer">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
+<header class="top"></header>
+<script src="layout.js?v=2"></script>
+
+<main id="main">
+<section class="order">
+    <div class="wrap form-grid">
+      <div class="order-text">
+        <h1 data-ar="اطلب من <em>أول دفعة</em>">Order from the <em>first batch</em></h1>
+        <p class="lead" data-ar="مفيش دفع دلوقتي. هنكلمك على موبايلك لما الشنطة تبقى جاهزة، وساعتها تقرر.">You pay nothing now. We call you when the pack is ready, and you decide then.</p>
+        <ul class="ways">
+          <li><a href="?for=starter" data-pick="starter"><b data-ar="الشنطة">The pack</b> <span data-ar="ماكتين وحزام، بسعر متوقع 200 جنيه">Two boards and a belt, expected at EGP&nbsp;200</span></a></li>
+          <li><a href="?for=refill" data-pick="refill"><b data-ar="ماكتات بس">Boards only</b> <span data-ar="للي الماكت بتاعه خلص. السعر لسه بيتحدد">For when yours wears out. Price to be set</span></a></li>
+          <li><a href="?for=course" data-pick="course"><b data-ar="كورس عملي">Hands-on course</b> <span data-ar="بنجهّزه مع النقابات واتحادات الطلاب">Being planned with syndicates and student unions</span></a></li>
+          <li><a href="?for=institution" data-pick="institution"><b data-ar="جامعة أو مركز">University or centre</b> <span data-ar="ابعت العدد ونرجعلك بعرض">Send a quantity and we reply with an offer</span></a></li>
+        </ul>
+      </div>
+      <form id="form" novalidate>
+        <p class="notice" id="preview-note" hidden data-ar="دي نسخة للمعاينة، فالطلب هنا مش بيتسجل. هيشتغل على اللينك الرسمي.">This is a preview, so orders are not saved here. The form works on the live site.</p>
+        <fieldset>
+          <legend data-ar="عايز إيه؟">What would you like?</legend>
+          <div class="choices">
+            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span data-ar="الشنطة">The pack</span></label>
+            <label><input type="radio" name="interest" id="i-refill" value="refill"><span data-ar="ماكتات بس">Boards only</span></label>
+            <label><input type="radio" name="interest" id="i-course" value="course"><span data-ar="كورس عملي">Hands-on course</span></label>
+            <label><input type="radio" name="interest" id="i-institution" value="institution"><span data-ar="جامعة أو مركز">University or centre</span></label>
+          </div>
+        </fieldset>
+        <div class="field"><label for="name" data-ar="الاسم">Name</label><input id="name" name="full_name" autocomplete="name" maxlength="80" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+        <div class="field"><label for="phone" data-ar="رقم الموبايل">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phone-e"><p class="err" id="phone-e"></p></div>
+        <div class="field"><label for="field" data-ar="المجال">Field</label>
+          <select id="field" name="field" aria-describedby="field-e"><option value="" data-ar="اختار">Choose</option><option value="human" data-ar="طب بشري">Human medicine</option><option value="vet" data-ar="طب بيطري">Veterinary medicine</option><option value="dental" data-ar="طب أسنان">Dentistry</option><option value="other" data-ar="حاجة تانية">Other</option></select><p class="err" id="field-e"></p></div>
+        <div class="field"><label for="org" data-ar="الجامعة أو المكان <small>(اختياري)</small>">University or workplace <small>(optional)</small></label><input id="org" name="organization" autocomplete="organization" maxlength="120"></div>
+        <div class="field" id="qty-box"><label for="qty" data-ar="العدد">Quantity</label><input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="5000" value="1" dir="ltr" aria-describedby="qty-e"><p class="err" id="qty-e"></p></div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field wide"><label class="check"><input type="checkbox" id="consent" aria-describedby="consent-e"><span data-ar="موافق إن فريق Suture Trainer يحفظ بياناتي ويكلمني بخصوص الطلب ده بس.">Suture Trainer may save my details and call me about this order only.</span></label><p class="err" id="consent-e"></p></div>
+        <div class="wide"><button class="btn" id="send">Order</button><p class="status" id="status" role="status"></p></div>
+      </form>
+      <div class="done" id="done" tabindex="-1" hidden>
+        <h3 data-ar="الطلب اتسجل">Order received</h3>
+        <p id="done-text"></p>
+        <button class="btn line" id="again" type="button" data-ar="سجّل طلب تاني">Place another order</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer></footer>
+<nav class="tabbar" aria-label="App"></nav>
+<script src="config.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

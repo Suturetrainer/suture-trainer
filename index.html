@@ -2,182 +2,100 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>Suture Trainer</title>
-<meta name="claude:search" content="Product landing page for Suture Trainer, a suturing practice pack for medical and veterinary students. Shows the pack, explains the number and letter coding, lets visitors stitch a virtual board by tapping dots, and takes orders of interest. English and Arabic, dark teal and yellow.">
+<title data-ar="Suture Trainer: اتمرّن. اتعلّم. كرّر.">Suture Trainer: Practice. Learn. Repeat.</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A suturing practice pack for medical and veterinary students. Follow the numbers and letters on the board, one code per stitch.">
+<meta name="description" content="A training kit that helps medical and veterinary students build basic suturing skills through repeated practice.">
 <meta name="theme-color" content="#042a34">
-<meta property="og:title" content="Suture Trainer: Learn suture patterns easily">
-<meta property="og:description" content="Try your first stitch on the board, then order your pack.">
+<meta property="og:title" content="Suture Trainer: Practice. Learn. Repeat.">
+<meta property="og:description" content="A training kit that helps medical and veterinary students build basic suturing skills through repeated practice.">
 <meta property="og:image" content="https://suturetrainer.github.io/suture-trainer/assets/hero.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/app-180.png">
 <meta name="apple-mobile-web-app-title" content="Suture Trainer">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
-
-<header class="top">
-  <a class="logo" href="#main" dir="ltr">Suture <b>Trainer</b></a>
-  <nav aria-label="Main">
-    <a href="#product" data-ar="الشنطة">Product</a>
-    <a href="#practice" data-ar="طريقة الاستخدام">How to use</a>
-    <a href="#practice" data-stitches data-ar="الغرز">Suture patterns</a>
-    <a href="#faq" data-ar="أسئلة">FAQ</a>
-  </nav>
-  <button type="button" class="lang" id="lang" lang="ar">عربي</button>
-  <a class="btn small" href="#order" data-pick="starter" data-ar="اطلب دلوقتي">Order now</a>
-</header>
+<header class="top"></header>
+<script src="layout.js?v=2"></script>
 
 <main id="main">
-  <section class="hero">
+<section class="hero">
     <div class="wrap">
-      <h1 data-ar="اتعلّم الغرز <em>بسهولة</em>">Learn suture patterns <em>easily</em></h1>
-      <p class="lead" data-ar="اتمرّن، اتعلّم، وكرّر مع Suture Trainer.">Practice, learn, and repeat with Suture Trainer.</p>
-      <p class="banner"><span dir="ltr" lang="en">New Era in Surgery Learning</span></p>
+      <h1 data-ar="اتمرّن.<br>اتعلّم.<br><em>كرّر.</em>">Practice.<br>Learn.<br><em>Repeat.</em></h1>
+      <p class="lead" data-ar="شنطة تدريب بتساعد طلبة الطب والطب البيطري يتعلموا أساسيات الخياطة بالتكرار.">A training kit that helps medical and veterinary students build basic suturing skills through repeated practice.</p>
       <div class="actions">
-        <a class="btn" href="#order" data-pick="starter" data-ar="اطلب دلوقتي">Order now</a>
+        <a class="btn" href="product.html"><span data-ar="شوف الشنطة">Explore the kit</span></a>
+        <a class="btn line" href="videos.html"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span data-ar="شوف الديمو">Watch demo</span></a>
         <span data-ar="السعر المتوقع <b>200 جنيه</b>">Expected price <b>EGP&nbsp;200</b></span>
       </div>
     </div>
     <img class="hero-img" src="assets/hero-mobile.jpg" width="840" height="565" alt="Suture Trainer pack with a guided board, a blank board and a fixing belt" data-alt-ar="شنطة Suture Trainer ومعاها ماكت بالنقط وماكت سادة وحزام تثبيت">
   </section>
 
-  <section class="product" id="product">
+  <section class="start">
     <div class="wrap">
-      <h2 data-ar="إيه اللي جوه الشنطة؟">What's in the package?</h2>
-      <ul class="items">
-        <li><img src="assets/guided.png" width="900" height="600" alt=""><h3 data-ar="ماكت بالنقط">1 guided training board</h3><p data-ar="عليه 5 مناطق تدريب، والأرقام والحروف مطبوعة جنب الجرح.">Five practice zones, with numbers and letters printed beside the incision.</p></li>
-        <li><img src="assets/blank.png" width="900" height="600" alt=""><h3 data-ar="ماكت سادة">1 blank training board</h3><p data-ar="لما تحفظ الكود، جرّب من غير نقط.">Once you know the code, try it without the dots.</p></li>
-        <li><img class="belt" src="assets/belt.jpg" width="536" height="304" alt=""><h3 data-ar="حزام تثبيت">1 adjustable fixing belt</h3><p data-ar="بيثبّت الماكت مكانه وإنت بتخيّط.">Holds the board in place while you stitch.</p></li>
-      </ul>
-      <p class="source" data-ar="الأدوات والخيط والإبرة: القايمة النهائية لسه بتتأكد، وهنبلغك بيها قبل ما تدفع.">Instruments, thread and needle: the final list is still being confirmed. We will tell you before you pay.</p>
-    </div>
-  </section>
-
-  <section class="practice" id="practice">
-    <div class="wrap">
-      <h2 data-ar="افهم الكود، وجرّبه هنا">Understand the coding, then try it</h2>
-      <dl class="keys">
-        <div><dt>1</dt><dd data-ar="<b>الأرقام</b> نقط قريبة من الجرح"><b>Numbers</b> are close to the incision</dd></div>
-        <div><dt>A</dt><dd data-ar="<b>الحروف</b> نقط بعيدة عن الجرح"><b>Letters</b> are farther from it</dd></div>
-        <div><dt>0</dt><dd data-ar="<b>الصفر</b> معناه اعقد"><b>Zero</b> is the knot</dd></div>
-      </dl>
-      <div class="tabs" id="tabs" role="group" aria-label="Choose a stitch"></div>
-      <p class="progress" id="progress"></p>
-      <div class="explore">
-        <div class="pad-box" id="lab-pad"></div>
-        <div class="info" id="info"></div>
-      </div>
-      <p class="source" data-ar='الأكواد من بحث <a href="https://doi.org/10.1016/j.jsurg.2015.04.016" dir="ltr">Suture Coding, Gaber &amp; Abdel-Wahed, 2015</a>. الصفحة بتشرح ترتيب النقط بس، ومش بديل عن التدريب مع متخصص.'>Codes from <a href="https://doi.org/10.1016/j.jsurg.2015.04.016">Suture Coding, Gaber &amp; Abdel-Wahed, 2015</a>. This page shows the order of the dots only. It does not replace training with a specialist.</p>
-    </div>
-  </section>
-
-  <section class="install" id="install">
-    <div class="wrap">
-      <img src="assets/app-192.png" width="192" height="192" alt="">
       <div>
-        <h2 data-ar="خلّي الماكت على موبايلك">Keep the board on your phone</h2>
-        <p id="install-text"></p>
-      </div>
-      <button type="button" class="btn" id="install-btn" hidden data-ar="سطّب الأبلكيشن">Install the app</button>
-    </div>
-  </section>
-
-  <section class="why">
-    <div class="wrap why-grid">
-      <div>
-        <h2 data-ar="أكتر من نصهم حاسس إنه مش مستعد">More than half did not feel ready</h2>
-        <p data-ar='من 151 طبيب امتياز في جامعة الأزهر، <b>80 قالوا إن استعدادهم للإجراءات الجراحية الأساسية، زي الخياطة، مش كافي</b>. يعني <bdi class="nb">حوالي 53%</bdi>.'>Of 151 house officers at Al-Azhar University, <b>80 rated their preparation for basic surgical procedures, such as suturing, as inadequate</b>. That is about 53%.</p>
-        <p class="source" data-ar='دي إجابات الأطباء عن نفسهم، مش اختبار مهارة. البيانات من نوفمبر 2015 لمارس 2016، والنسبة مجمّعة من جدول 3 في <a href="https://ejhm.journals.ekb.eg/article_15150.html">البحث المنشور</a>.'>Self-reported, not a skills test. Data from November 2015 to March 2016, combined from Table 3 of the <a href="https://ejhm.journals.ekb.eg/article_15150.html">published study</a>.</p>
-      </div>
-      <figure>
-        <div id="interns" role="img" aria-label="151 stitches, one per doctor: 80 loose and open, 71 neat and closed"></div>
-        <figcaption><span><i class="k open"></i><span data-ar="80 مش مستعدين كفاية">80 not ready enough</span></span><span><i class="k ok"></i><span data-ar="71 مستعدين">71 ready</span></span></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="hands">
-    <img src="assets/blindfold.jpg" width="1348" height="880" loading="lazy" alt="A blindfolded surgeon stitching a training board" data-alt-ar="جرّاح عينيه متغطية وبيخيّط على ماكت تدريب">
-    <div class="hands-text">
-      <h2 dir="ltr" lang="en">Your hands will know.</h2>
-      <p data-ar="كرّر نفس الكود لحد ما إيدك تحفظ الحركة.">Repeat the same code until your hands remember the move.</p>
-      <p class="source" data-ar="صورة إعلانية. التدريب الفعلي بعين مفتوحة.">Campaign image. Practice with your eyes open.</p>
-    </div>
-  </section>
-
-  <section class="order" id="order">
-    <div class="wrap form-grid">
-      <div class="order-text">
-        <h2 data-ar="اطلب من أول دفعة">Order from the first batch</h2>
-        <p class="lead" data-ar="مفيش دفع دلوقتي. هنكلمك على موبايلك لما الشنطة تبقى جاهزة، وساعتها تقرر.">You pay nothing now. We call you when the pack is ready, and you decide then.</p>
-        <ul class="ways">
-          <li><b data-ar="الشنطة">The pack</b> <span data-ar="ماكتين وحزام، بسعر متوقع 200 جنيه">Two boards and a belt, expected at EGP&nbsp;200</span></li>
-          <li><b data-ar="ماكتات بس">Boards only</b> <span data-ar="للي الماكت بتاعه خلص. السعر لسه بيتحدد">For when yours wears out. Price to be set</span></li>
-          <li><b data-ar="كورس عملي">Hands-on course</b> <span data-ar="بنجهّزه مع النقابات واتحادات الطلاب">Being planned with syndicates and student unions</span></li>
-          <li><b data-ar="جامعة أو مركز">University or centre</b> <span data-ar="ابعت العدد ونرجعلك بعرض">Send a quantity and we reply with an offer</span></li>
+        <h2 data-ar="إيه اللي جوه <em>الشنطة؟</em>">What's in the <em>package?</em></h2>
+        <ul class="tiles three">
+          <li><a href="product.html#guided"><img src="assets/guided.png" width="900" height="600" alt=""><span data-ar="ماكت بالنقط">1 guided training board</span></a></li>
+          <li><a href="product.html#blank"><img src="assets/blank.png" width="900" height="600" alt=""><span data-ar="ماكت سادة">1 blank training board</span></a></li>
+          <li><a href="product.html#belt"><img src="assets/belt.jpg" width="536" height="304" alt=""><span data-ar="حزام تثبيت">1 adjustable fixing belt</span></a></li>
         </ul>
+        <a class="more" href="product.html" data-ar="تفاصيل المنتج">Explore product details</a>
       </div>
-      <form id="form" novalidate>
-        <p class="notice" id="preview-note" hidden data-ar="دي نسخة للمعاينة، فالطلب هنا مش بيتسجل. هيشتغل على اللينك الرسمي.">This is a preview, so orders are not saved here. The form works on the live site.</p>
-        <fieldset>
-          <legend data-ar="عايز إيه؟">What would you like?</legend>
-          <div class="choices">
-            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span data-ar="الشنطة">The pack</span></label>
-            <label><input type="radio" name="interest" id="i-refill" value="refill"><span data-ar="ماكتات بس">Boards only</span></label>
-            <label><input type="radio" name="interest" id="i-course" value="course"><span data-ar="كورس عملي">Hands-on course</span></label>
-            <label><input type="radio" name="interest" id="i-institution" value="institution"><span data-ar="جامعة أو مركز">University or centre</span></label>
-          </div>
-        </fieldset>
-        <div class="field"><label for="name" data-ar="الاسم">Name</label><input id="name" name="full_name" autocomplete="name" maxlength="80" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
-        <div class="field"><label for="phone" data-ar="رقم الموبايل">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phone-e"><p class="err" id="phone-e"></p></div>
-        <div class="field"><label for="field" data-ar="المجال">Field</label>
-          <select id="field" name="field" aria-describedby="field-e"><option value="" data-ar="اختار">Choose</option><option value="human" data-ar="طب بشري">Human medicine</option><option value="vet" data-ar="طب بيطري">Veterinary medicine</option><option value="dental" data-ar="طب أسنان">Dentistry</option><option value="other" data-ar="حاجة تانية">Other</option></select><p class="err" id="field-e"></p></div>
-        <div class="field"><label for="org" data-ar="الجامعة أو المكان <small>(اختياري)</small>">University or workplace <small>(optional)</small></label><input id="org" name="organization" autocomplete="organization" maxlength="120"></div>
-        <div class="field" id="qty-box"><label for="qty" data-ar="العدد">Quantity</label><input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="5000" value="1" dir="ltr" aria-describedby="qty-e"><p class="err" id="qty-e"></p></div>
-        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="field wide"><label class="check"><input type="checkbox" id="consent" aria-describedby="consent-e"><span data-ar="موافق إن فريق Suture Trainer يحفظ بياناتي ويكلمني بخصوص الطلب ده بس.">Suture Trainer may save my details and call me about this order only.</span></label><p class="err" id="consent-e"></p></div>
-        <div class="wide"><button class="btn" id="send">Order</button><p class="status" id="status" role="status"></p></div>
-      </form>
-      <div class="done" id="done" tabindex="-1" hidden>
-        <h3 data-ar="الطلب اتسجل">Order received</h3>
-        <p id="done-text"></p>
-        <button class="btn line" id="again" type="button" data-ar="سجّل طلب تاني">Place another order</button>
+      <div>
+        <h2 data-ar="افهم <em>الكود</em>">Understand the <em>coding</em></h2>
+        <ul class="rows">
+          <li><a href="how-to-use.html#numbers"><b class="coin">1</b><span data-ar="<b>الأرقام</b> قريبة من الجرح"><b>Numbers</b> close to the incision</span></a></li>
+          <li><a href="how-to-use.html#letters"><b class="coin">A</b><span data-ar="<b>الحروف</b> بعيدة عن الجرح"><b>Letters</b> farther from the incision</span></a></li>
+          <li><a href="how-to-use.html#knot"><b class="coin">0</b><span data-ar="<b>الصفر</b> هو العقدة"><b>Zero</b> the knot</span></a></li>
+        </ul>
+        <a class="more" href="how-to-use.html" data-ar="اتعلّم تستخدمه">Learn how to use it</a>
+      </div>
+      <div>
+        <h2 data-ar="اتمرّن <em>براحتك</em>">Practice at your <em>own pace</em></h2>
+        <ul class="tiles five" data-stitches></ul>
+        <a class="more" href="patterns.html" data-ar="كل الغرز">All suture patterns</a>
       </div>
     </div>
   </section>
 
-  <section class="faq" id="faq">
+  <section class="live">
     <div class="wrap">
-      <h2 data-ar="أسئلة بتتسأل">Questions people ask</h2>
-      <details><summary data-ar="ينفع أخيّط مريض بعد ما أتدرب عليها؟">Can I suture a patient after practising on it?</summary><p data-ar="لأ. الشنطة بتدرّبك على ترتيب الغرزة وحركة الإيد. التعامل مع مريض محتاج تعليم وإشراف طبي.">No. The pack trains stitch order and hand movement. Working on a patient needs medical teaching and supervision.</p></details>
-      <details><summary data-ar="الماكت بيستحمل كام غرزة؟">How many stitches does a board last?</summary><p data-ar="هدفنا أكتر من 1,000 غرزة للماكت الواحد. الرقم ده لسه محتاج اختبار موثّق، وهننشر النتيجة لما نخلصه.">Our target is more than 1,000 per board. That figure still needs a documented test, and we will publish the result.</p></details>
-      <details><summary data-ar="الماكت معمول من إيه؟ وهل زي الجلد؟">What is the board made of, and does it feel like skin?</summary><p data-ar="من الـ EVA Foam. مش بنقول إنه زي الجلد أو السيليكون قبل ما نقارن إحساس الإبرة فيهم.">EVA foam. We make no claim that it matches skin or silicone until we have compared how the needle feels in each.</p></details>
-      <details><summary data-ar="مين اللي عمل نظام الأكواد؟">Who created the coding system?</summary><p data-ar="الباحثين Mohamed Gaber وRamadan Abdel-Wahed من طب بيطري الإسكندرية، في بحث منشور سنة 2015. إحنا بنحوّله لأداة تدريب.">Mohamed Gaber and Ramadan Abdel-Wahed of Alexandria's veterinary faculty, in a paper published in 2015. We are turning it into a training tool.</p></details>
-      <details><summary data-ar="هستلم الشنطة إمتى؟">When will I get my pack?</summary><p data-ar="لسه مفيش ميعاد مؤكد. لو سجّلت طلبك، هنكلمك أول ما يتحدد.">There is no confirmed date yet. If you place an order, we call you once there is one.</p></details>
+      <div>
+        <h2 data-ar="كود قصير بيقفل الجرح">A short code closes the wound</h2>
+        <p class="lead" data-ar="ده الماكت على الشاشة. اتفرّج على 120 وهي بتتعمل، أو دوس على النقط بنفسك.">This is the board on screen. Watch 120 being stitched, or tap the dots yourself.</p>
+        <div class="actions"><a class="btn" href="stitch.html?s=interrupted"><span data-ar="اتمرّن على الغرزة دي">Practise this stitch</span></a><a class="btn line" href="how-to-use.html"><span data-ar="الكود بيشتغل إزاي">How the code works</span></a></div>
+      </div>
+      <div class="pad-box" id="demo-pad" data-s="interrupted"></div>
+    </div>
+  </section>
+
+  <section class="who">
+    <div class="wrap">
+      <h2 data-ar="معمولة لمين؟">Who is it for?</h2>
+      <ul>
+        <li><a href="order.html?for=starter&amp;field=human"><b data-ar="طلبة الطب">Medical students</b><span data-ar="اتمرّن في البيت قبل ما تدخل الراوند.">Practise at home, before the ward.</span><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></li>
+        <li><a href="order.html?for=starter&amp;field=vet"><b data-ar="طلبة الطب البيطري">Veterinary students</b><span data-ar="نفس الأكواد، وأصلها من طب بيطري إسكندرية.">The same codes, first published by Alexandria's veterinary faculty.</span><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></li>
+        <li><a href="universities.html"><b data-ar="معامل المهارات">Skills labs</b><span data-ar="كميات للجامعات ومراكز التدريب.">Quantities for universities and training centres.</span><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2 data-ar="تمرينك بيبدأ من هنا.">Your practice starts here.</h2>
+      <div class="actions"><a class="btn" href="order.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3l2.5 11h9L20 7H7"/><circle cx="10" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg><span data-ar="اطلب شنطتك دلوقتي">Order your kit now</span></a><a class="btn line" href="install.html"><span data-ar="نزّل الأبلكيشن المجاني">Get the free app</span></a></div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <img src="assets/wordmark-white.png" width="748" height="296" alt="Suture Trainer">
-    <p data-ar="للتعليم والتدريب فقط، مش للاستخدام على مرضى.<br>مشروع تخرج MBA في ESLSCA.">For education and training only. Not for use on patients.<br>An MBA graduation project at ESLSCA.</p>
-  </div>
-</footer>
-
-<nav class="tabbar" aria-label="App">
-  <a href="#practice"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M5 16h14"/></svg><span data-ar="اتمرّن">Practice</span></a>
-  <a href="#product"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM8 8V4h8v4"/></svg><span data-ar="الشنطة">Pack</span></a>
-  <a href="#order"><svg viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h9L20 7H7"/><circle cx="10" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg><span data-ar="اطلب">Order</span></a>
-  <a href="#faq"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.5"/></svg><span data-ar="أسئلة">Questions</span></a>
-</nav>
-
+<footer></footer>
+<nav class="tabbar" aria-label="App"></nav>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

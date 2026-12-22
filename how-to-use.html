@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title data-ar="طريقة الاستخدام | Suture Trainer">How to use it | Suture Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How to read the numbers, letters and zero on the Suture Trainer board, and how to set it up.">
+<meta name="theme-color" content="#042a34">
+<meta property="og:title" content="How to use it | Suture Trainer">
+<meta property="og:description" content="How to read the numbers, letters and zero on the Suture Trainer board, and how to set it up.">
+<meta property="og:image" content="https://suturetrainer.github.io/suture-trainer/assets/hero.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app-180.png">
+<meta name="apple-mobile-web-app-title" content="Suture Trainer">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
+<header class="top"></header>
+<script src="layout.js?v=2"></script>
+
+<main id="main">
+<section class="band">
+    <div class="wrap">
+      <h1 data-ar="اقرا الكود <em>وامشي ورا النقط</em>">Read the code, <em>follow the dots</em></h1>
+      <p class="lead" data-ar="كل غرزة ليها كود قصير. دوس على العلامة تشوف مكانها على الماكت.">Each stitch has a short code. Tap a sign to see where it is on the board.</p>
+    </div>
+  </section>
+
+  <section class="coding">
+    <div class="wrap">
+      <div class="pad-box" id="key-pad"></div>
+      <div class="rows signs" id="signs">
+        <button type="button" id="numbers"><b class="coin">1</b><span data-ar="<b>الأرقام</b> نقط قريبة من الجرح. الفردي ناحية، والزوجي الناحية التانية."><b>Numbers</b> are the dots close to the incision. Odd on one side, even on the other.</span></button>
+        <button type="button" id="letters"><b class="coin">A</b><span data-ar="<b>الحروف</b> نقط أبعد عن الجرح، للغرز اللي بتاخد مسافة أوسع."><b>Letters</b> are the dots farther away, for stitches that take a wider bite.</span></button>
+        <button type="button" id="knot"><b class="coin">0</b><span data-ar="<b>الصفر</b> معناه اعقد. مثلاً 120: ادخل من 1، اطلع من 2، واعقد."><b>Zero</b> is the knot. So 120 means in at 1, out at 2, then tie.</span></button>
+        <button type="button" id="path"><b class="coin"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></b><span data-ar="<b>المسار</b> شوف الخيط وهو ماشي من نقطة للتانية بترتيب الكود."><b>The path</b> shows the thread moving from dot to dot in the order of the code.</span></button>
+        <a class="btn" href="stitch.html?s=interrupted" data-ar="جرّب 120 بنفسك">Try 120 yourself</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="steps">
+    <div class="wrap">
+      <h2 data-ar="من الشنطة لأول غرزة">From the pack to your first stitch</h2>
+      <ol>
+        <li><h3 data-ar="ثبّت الماكت على ترابيزة بالحزام">Fix the board to a table with the belt</h3><a class="more" href="product.html#belt" data-ar="الحزام">The belt</a></li>
+        <li><h3 data-ar="اختار غرزة واقرا كودها">Pick a stitch and read its code</h3><a class="more" href="patterns.html" data-ar="الخمس غرز">The five stitches</a></li>
+        <li><h3 data-ar="امشي بالإبرة على ترتيب الكود">Take the needle through the dots in order</h3><a class="more" href="stitch.html?s=interrupted" data-ar="اتمرّن على الشاشة">Rehearse on screen</a></li>
+        <li><h3 data-ar="كرّرها على الماكت السادة">Repeat it on the blank board</h3><a class="more" href="product.html#blank" data-ar="الماكت السادة">The blank board</a></li>
+      </ol>
+      <p class="care" data-ar="<b>ماتربطش الماكت على دراعك أو رجلك وإنت بتخيّط.</b> لسه ماختبرناش إذا كانت الإبرة ممكن تعدّي منه. استخدم ترابيزة ثابتة."><b>Do not strap the board to your arm or leg while you stitch.</b> We have not yet tested whether a needle can pass through it. Use a steady table.</p>
+      <p class="source" data-ar='الأكواد من بحث <a href="https://doi.org/10.1016/j.jsurg.2015.04.016" dir="ltr">Suture Coding, Gaber &amp; Abdel-Wahed, 2015</a>. الصفحة بتشرح ترتيب النقط بس، ومش بديل عن التدريب مع متخصص.'>Codes from <a href="https://doi.org/10.1016/j.jsurg.2015.04.016">Suture Coding, Gaber &amp; Abdel-Wahed, 2015</a>. This page shows the order of the dots only. It does not replace training with a specialist.</p>
+    </div>
+  </section>
+
+  <section class="hands">
+    <img src="assets/blindfold.jpg" width="1348" height="880" loading="lazy" alt="A blindfolded surgeon stitching a training board" data-alt-ar="جرّاح عينيه متغطية وبيخيّط على ماكت تدريب">
+    <div class="hands-text">
+      <h2 dir="ltr" lang="en">Your hands will know.</h2>
+      <p data-ar="كرّر نفس الكود لحد ما إيدك تحفظ الحركة.">Repeat the same code until your hands remember the move.</p>
+      <p class="source" data-ar="صورة إعلانية. التدريب الفعلي بعين مفتوحة.">Campaign image. Practice with your eyes open.</p>
+      <a class="btn" href="patterns.html" data-ar="اختار غرزة واتمرّن">Pick a stitch to practise</a>
+    </div>
+  </section>
+</main>
+
+<footer></footer>
+<nav class="tabbar" aria-label="App"></nav>
+<script src="config.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
