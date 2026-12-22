@@ -127,7 +127,7 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
       <g class="dots">${Object.entries(DOTS).map(([k, [x, y]]) => {
         const near = /\d/.test(k), side = x > 190 ? 1 : -1;
         return `<g class="dot ${near ? 'near' : 'far'}" data-k="${k}" role="button" tabindex="0" aria-label="${L('Dot', 'النقطة')} ${k}">
-          <circle class="ring" cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="7" fill="#0b252d"/>
+          <circle class="ring" cx="${x}" cy="${y}" r="17"/><circle cx="${x}" cy="${y}" r="7" fill="#10203a"/>
           <text x="${near ? x + side * 20 : x + side * 28}" y="${near ? y + 28 : y + 7}">${k}</text></g>`;
       }).join('')}</g>
       <g class="threads"></g>
@@ -446,7 +446,7 @@ function renderLibrary() {
 /* ---------- 151 house officers: 80 felt under-prepared ---------- */
 if ($('interns')) $('interns').innerHTML = Array.from({ length: 151 }, (_, n) => {
   const open = n < 80, tilt = open ? [-28, 19, -12, 34, -40][n % 5] : 0;
-  return `<svg viewBox="0 0 24 24"><path d="M12 1v22" stroke="${open ? '#e7a39e' : '#a9c9d0'}" stroke-width="${open ? 5 : 1.5}"/><path d="M3 12h18" transform="rotate(${tilt} 12 12)" stroke="${open ? '#b3261e' : '#1f7386'}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><path d="M12 1v22" stroke="${open ? '#e7a39e' : '#a9c9d0'}" stroke-width="${open ? 5 : 1.5}"/><path d="M3 12h18" transform="rotate(${tilt} 12 12)" stroke="${open ? '#b3261e' : '#1c5fbf'}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 }).join('');
 
 /* ---------- Order form and contact form ---------- */
