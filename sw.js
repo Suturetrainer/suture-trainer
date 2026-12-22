@@ -1,5 +1,5 @@
 // Keeps the app working offline. Fresh files are used whenever there is a connection.
-const CACHE = 'suture-trainer-v7';
+const CACHE = 'suture-trainer-v8';
 const FILES = [
   './', 'product.html', 'how-to-use.html', 'videos.html', 'patterns.html', 'stitch.html', 'universities.html',
   'faq.html', 'contact.html', 'order.html', 'install.html',
@@ -10,7 +10,7 @@ const FILES = [
   'assets/belt.jpg', 'assets/fix-thigh.jpg', 'assets/fix-arm.jpg', 'assets/fix-table.jpg', 'assets/blindfold.jpg', 'assets/icon.svg', 'assets/app-192.png', 'assets/app-512.png',
 ];
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('suture-trainer-') && k !== CACHE).map(k => caches.delete(k))))
@@ -18,12 +18,14 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  e.respondWith(fetch(request).then(res => {
+  // Pages skip the browser's ten-minute cache, so an update shows on the next visit.
+  const page = request.mode === 'navigate';
+  e.respondWith((page ? fetch(request, { cache: 'no-cache' }) : fetch(request)).then(res => {
     if (res.ok) {
       const copy = res.clone();
       e.waitUntil(caches.open(CACHE).then(c => c.put(request, copy)));
     }
     return res;
   }).catch(async () => (await caches.match(request, { ignoreSearch: true }))
-    || (request.mode === 'navigate' && await caches.match('./')) || Response.error()));
+    || (page && await caches.match('./')) || Response.error()));
 });
