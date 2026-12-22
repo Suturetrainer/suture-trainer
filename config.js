@@ -20,6 +20,6 @@ window.ST_VIDEOS = {
 // Shown on the contact page and in the footer. An empty one stays hidden.
 // Numbers in international form without the plus sign, for example 201234567890.
 window.ST_CONTACT = {
-  whatsapp: '',
-  phone: '',
+  whatsapp: '201000709773',
+  phone: '201010475104',
 };

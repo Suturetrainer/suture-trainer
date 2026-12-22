@@ -9,9 +9,10 @@ document.querySelector('footer').innerHTML = window.ST_LAYOUT.footer;
 document.querySelector('.tabbar').innerHTML = window.ST_LAYOUT.tabbar;
 
 const { whatsapp, phone } = window.ST_CONTACT || {};
+const local = n => n.replace(/^20(\d{3})(\d{3})(\d{4})$/, '+20 $1 $2 $3');
 const reach = [
-  whatsapp && [`https://wa.me/${whatsapp}`, 'WhatsApp', 'واتساب', `<bdi dir="ltr">+${whatsapp}</bdi>`, 'M4 20l1.3-4A8.5 8.5 0 1 1 8.5 19zM9 9c0 3.5 2.5 6 6 6'],
-  phone && [`tel:+${phone}`, 'Call us', 'اتصل بينا', `<bdi dir="ltr">+${phone}</bdi>`, 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'],
+  whatsapp && [`https://wa.me/${whatsapp}`, 'WhatsApp', 'واتساب', `<bdi dir="ltr">${local(whatsapp)}</bdi>`, 'M4 20l1.3-4A8.5 8.5 0 1 1 8.5 19zM9 9c0 3.5 2.5 6 6 6'],
+  phone && [`tel:+${phone}`, 'Call us', 'اتصل بينا', `<bdi dir="ltr">${local(phone)}</bdi>`, 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'],
   ['https://www.google.com/maps/search/?api=1&query=Mokattam+Cairo', 'Where we are', 'مكاننا', '<span data-ar="المقطم، القاهرة">Mokattam, Cairo</span>', 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
 ].filter(Boolean).map(([href, en, ar, value, d]) => `<li><a href="${href}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><b data-ar="${ar}">${en}</b>${value}</a></li>`).join('');
 document.querySelectorAll('.reach').forEach(ul => { ul.innerHTML = reach; });
@@ -302,7 +303,7 @@ const LIBRARY = [
   { en: 'Suture techniques', ar: 'الغرز', items: STITCHES.map(s => ({ id: s.id, en: s.en, ar: s.ar, art: () => stitchArt(s), board: `${stitchUrl(s)}&play` })) },
   { en: 'The kit and the code', ar: 'الشنطة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
-    { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'belt.jpg', read: 'how-to-use.html#steps' },
+    { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
     { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'guided.png', read: 'product.html' },
     { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح الشنطة', img: 'hero-mobile.jpg', read: 'product.html' } ] },
 ];
@@ -310,7 +311,7 @@ function renderLibrary() {
   if (!$('library')) return;
   $('library').innerHTML = LIBRARY.map(g => `<h2>${L(g.en, g.ar)}</h2><ul class="cards vids" style="--n:${g.items.length}">${g.items.map(v => {
     const film = VIDEOS[v.id], plays = film || v.board;
-    return `<li><a href="${film || v.board || v.read}"><span class="skin ${v.img === 'hero-mobile.jpg' ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
+    return `<li><a href="${film || v.board || v.read}"><span class="skin ${/hero|fix/.test(v.img) ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
       <span class="card-text"><b>${L(v.en, v.ar)}</b><span class="more">${film ? L('Watch the video', 'شوف الفيديو') : v.board ? L('Play on the board', 'شغّلها على الماكت') : L('Video not filmed yet. Read it for now', 'الفيديو لسه ماتصورش. اقراها دلوقتي')}</span></span></a></li>`;
   }).join('')}</ul>`).join('');
 }

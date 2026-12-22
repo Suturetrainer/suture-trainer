@@ -36,7 +36,6 @@
       <a href="./"><img src="assets/wordmark-white.png" width="748" height="296" alt="Suture Trainer"></a>
       <nav aria-label="Footer">${[...PAGES, ORDER].map(link).join('')}<a href="install.html" data-ar="سطّب الأبلكيشن">Install the app</a></nav>
       <ul class="reach"></ul>
-      <p class="legal" data-ar="للتعليم والتدريب فقط، مش للاستخدام على مرضى.<br>مشروع تخرج MBA في ESLSCA.">For education and training only. Not for use on patients.<br>An MBA graduation project at ESLSCA.</p>
     </div>`,
     tabbar: [PAGES[0], ['patterns.html', 'Practice', 'اتمرّن', PAGES[4][3]], ['product.html', 'Pack', 'الشنطة', PAGES[1][3]], ORDER, PAGES[6]]
       .map(([href, en, ar, d]) => `<a href="${href}" ${href === here ? 'aria-current="page"' : ''}>${icon(d)}<span data-ar="${ar}">${en}</span></a>`).join(''),
