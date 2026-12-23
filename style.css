@@ -36,10 +36,13 @@ b{font-weight:700}
 .hero .wrap{position:relative;width:auto;margin:0 4vw}
 .hero .wrap>*{width:40vw;text-align:start}
 .hero h1{font-style:italic}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+#film-btn{position:absolute;inset:auto auto .8rem .8rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:rgb(255 255 255/.85);color:var(--ink);cursor:pointer}
+[dir=ltr] #film-btn{inset:auto .8rem .8rem auto}
 [lang=ar] h1{font-style:normal;line-height:1.35}
 h1 em,h2 em{display:inline-block;font-style:inherit;padding:0 .28em .04em;margin-inline-start:-.2em;background:var(--brush) 50%/100% 100% no-repeat}
-.hero-img{position:absolute;inset-block:0;inset-inline-end:0;width:54vw;height:100%;object-fit:cover;object-position:50% 18%;-webkit-mask:linear-gradient(to right,transparent,#000 26%);mask:linear-gradient(to right,transparent,#000 26%)}
-[dir=rtl] .hero-img{-webkit-mask-image:linear-gradient(to left,transparent,#000 12%);mask-image:linear-gradient(to left,transparent,#000 12%)}
+.film{position:absolute;inset-block:0;inset-inline-end:0;width:54vw;height:100%;-webkit-mask:linear-gradient(to right,transparent,#000 26%);mask:linear-gradient(to right,transparent,#000 26%)}
+[dir=rtl] .film{-webkit-mask-image:linear-gradient(to left,transparent,#000 12%);mask-image:linear-gradient(to left,transparent,#000 12%)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.375rem;margin-top:1.625rem}
 
 
@@ -370,6 +373,22 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
 .parts,.quick{display:none}
 .pick-note{margin-top:.7rem;font-weight:600}
 
+/* "Get the app" message on phones */
+.get-app{position:fixed;inset:auto 0 0;z-index:8;max-width:34rem;margin-inline:auto;padding:1.2rem 1.3rem calc(1.1rem + env(safe-area-inset-bottom));border-radius:1.4rem 1.4rem 0 0;background:#fff;box-shadow:0 0 0 100vmax rgb(16 32 58/.45),0 -8px 30px rgb(16 32 58/.3);animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(100%)}}
+.get-app:focus{outline:0}
+.get-app header{display:flex;align-items:center;gap:.9rem;padding-inline-end:2.6rem}
+.get-app header img{width:3.6rem;height:3.6rem;border-radius:.95rem}
+.get-app h2{font-size:1.3rem;line-height:1.3}.get-app header p{font-size:.93rem;line-height:1.45}
+.get-app .x{position:absolute;top:.7rem;inset-inline-end:.7rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--pale);color:var(--ink);font:500 1.5rem/1 var(--font);cursor:pointer}
+.get-app .btn{width:100%;margin-top:1rem}
+.get-app ol{counter-reset:g;margin-top:.8rem}
+.get-app li{counter-increment:g;display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:.8rem;min-height:3.4rem;padding:.35rem 0;border-top:1px solid #d3dfec;font-weight:600;line-height:1.4}
+.get-app li:first-child{border:0}
+.get-app li::before{content:counter(g);display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--yellow);font:700 1rem Figtree,sans-serif}
+.get-app li mark{display:grid;place-items:center;min-width:2.75rem;height:2.5rem;padding:0 .7rem;border-radius:.6rem;background:var(--pale);color:inherit;font-size:.88rem;font-weight:700}
+.get-app .later{display:block;margin:.5rem auto 0;min-height:2.75rem;padding:.3rem 1rem;border:0;background:none;color:inherit;font:600 1rem var(--font);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+
 /* Installed app, and phones */
 .tabbar{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgb(16 32 58/.2);view-transition-name:tabbar}
 @media(min-width:721px){html:not(.app) .tabbar{display:none}}
@@ -395,7 +414,7 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
  .hero .wrap{margin:0 5vw}.hero .wrap>*{width:auto}.hero .lead{max-width:none}
  .hero h1{font-size:clamp(2.8rem,13.5vw,5rem)}[lang=ar] .hero h1{line-height:1.25}
  .hero .lead{font-size:1.08rem;margin-top:.9rem}.hero .actions{margin-top:1.4rem}
- .hero-img{position:static;display:block;width:100%;height:auto;margin-top:1.4rem;-webkit-mask:linear-gradient(transparent,#000 14%)!important;mask:linear-gradient(transparent,#000 14%)!important}
+ .film{position:relative;width:100%;height:auto;aspect-ratio:3/2;margin-top:1.4rem;-webkit-mask:linear-gradient(transparent,#000 14%)!important;mask:linear-gradient(transparent,#000 14%)!important}
  .steps ol{grid-template-columns:1fr 1fr}
  .packs .wrap>ul{grid-template-columns:minmax(0,1fr)}
  .hands{grid-template-columns:1fr}.hands img{order:0;-webkit-mask:none!important;mask:none!important}.hands-text{padding:1.8rem 5vw 2.4rem}
@@ -438,7 +457,7 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
  [data-tab]:is(.packs,.fix,.services)>.wrap>h2{display:none}
 
  .hero{padding-top:1rem}.hero h1{font-size:2.5rem}.hero .lead{font-size:1rem;margin-top:.6rem}.hero .actions{margin-top:1rem}.hero .btn{min-height:2.9rem}
- .hero-img{margin-top:.6rem;height:11.5rem;object-fit:cover;object-position:50% 36%}
+ .film{margin-top:.7rem;aspect-ratio:1.55}
  .home :is(.live,.fix,.who,.final){display:none}
  .home .start{padding:1.3rem 0 1rem}.start .wrap{width:90vw}
  .home .start .wrap>div:not(:last-child){display:none}
@@ -493,5 +512,6 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
  .get{padding:1.2rem 0 1.6rem}.app-ico{width:4.6rem;height:4.6rem;border-radius:1.1rem;margin-bottom:.6rem}.get .lead{margin-bottom:.9rem}
  .device li{grid-template-columns:2rem 1fr 7.5rem;gap:.7rem;padding:.7rem 0}.device .pic{grid-column:auto;padding:.5rem .35rem;font-size:.68rem}.device .bar{font-size:.6rem}.device li h3{font-size:.98rem}.device li p{font-size:.85rem}.home-ico img{width:2.6rem;height:2.6rem}
 }
+@media(max-width:400px){.hero .btn{padding-inline:.95rem;font-size:.95rem}}
 @media(max-width:360px){.home .pack{padding:.7rem .8rem}.home .pack .btn{padding:.3rem .6rem;font-size:.82rem}.home .price,.quick a{font-size:.74rem}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}html{scroll-behavior:auto}}

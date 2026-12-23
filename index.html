@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Suture Trainer: Practice. Learn. Repeat.">
 <meta property="og:description" content="A training kit that helps medical and veterinary students build basic suturing skills through repeated practice.">
-<meta property="og:image" content="https://suturetrainer.github.io/suture-trainer/assets/hero-table.jpg">
+<meta property="og:image" content="https://suturetrainer.github.io/suture-trainer/assets/hero-film.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/app-180.png">
 <meta name="apple-mobile-web-app-title" content="Suture Trainer">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="home">
 <a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
 <header class="top"></header>
-<script src="layout.js?v=8"></script>
+<script src="layout.js?v=9"></script>
 
 <main id="main">
 <section class="hero">
@@ -29,10 +29,12 @@
       <div class="actions">
         <a class="btn" href="product.html"><span data-ar="شوف الشنطة">Explore the kit</span></a>
         <a class="btn line" href="videos.html"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span data-ar="شوف الديمو">Watch demo</span></a>
-        <span data-ar="باقة Normal: السعر المتوقع <b>200 جنيه</b>">Normal: expected price <b>EGP&nbsp;200</b></span>
       </div>
     </div>
-    <img class="hero-img" src="assets/hero-table.jpg" width="1122" height="905" alt="A student stitching the guided board, with the blank board and the pack beside it" data-alt-ar="طالب بيخيّط على الماكت بالنقط، وجنبه الماكت السادة والشنطة">
+    <div class="film">
+      <video id="film" muted loop playsinline preload="none" poster="assets/hero-film.jpg" width="1280" height="880" aria-label="The needle closes a wound on the guided board, then the camera pulls back to the whole kit"></video>
+      <button type="button" id="film-btn" aria-label="Pause the video"></button>
+    </div>
   </section>
 
   <section class="start">
@@ -141,7 +143,7 @@
 
 <footer></footer>
 <nav class="tabbar" aria-label="App"></nav>
-<script src="config.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

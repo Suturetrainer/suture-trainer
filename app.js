@@ -531,21 +531,93 @@ form?.addEventListener('submit', async e => {
 });
 if (form) $('again').onclick = () => { $('done').hidden = true; form.hidden = false; $('name').focus(); };
 
+/* ---------- Home film ---------- */
+const film = $('film');
+if (film) {
+  const icon = () => {
+    $('film-btn').innerHTML = `<svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${film.paused ? 'M8 5v14l11-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z'}"/></svg>`;
+    $('film-btn').ariaLabel = film.paused ? L('Play the video', 'شغّل الفيديو') : L('Pause the video', 'وقّف الفيديو');
+  };
+  film.onplay = film.onpause = icon;
+  film.src = `assets/hero${innerWidth <= 720 ? '-m' : ''}.mp4`;
+  $('film-btn').onclick = () => { if (film.paused) film.play().catch(icon); else film.pause(); };
+  icon();
+  // The still picture stays for people who turned motion off or are saving data.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) film.play().catch(icon);
+}
+
 /* ---------- Installable app: install.html ---------- */
 const ua = navigator.userAgent;
 const device = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iphone'
   : /Android/.test(ua) ? 'android' : 'computer';
 let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+addEventListener('appinstalled', () => { document.querySelector('.get-app .x')?.click(); store.set('st-app', 'installed'); });
+// Browsers inside other apps cannot install anything.
+const inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/.test(ua);
+async function copyLink(button) {
+  try { await navigator.clipboard.writeText(location.href); button.textContent = L('Copied', 'اتنسخ'); } catch { button.textContent = location.href; }
+}
+
+/* The message a phone visitor gets: one button on Android, the Share steps on iPhone. */
+function offerApp() {
+  const step = ([text, pic]) => `<li><span>${text}</span><mark aria-hidden="true">${pic}</mark></li>`;
+  const share = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+  const steps = device === 'iphone' ? [
+    [L('Tap Share in Safari. If you do not see it, tap ••• first', 'دوس على زرار المشاركة في Safari. لو مش ظاهر، دوس ••• الأول'), share],
+    [L('Choose “Add to Home Screen”', 'اختار «إضافة إلى الشاشة الرئيسية»'), '+'],
+    [L('Tap “Add”', 'دوس «إضافة»'), L('Add', 'إضافة')],
+  ] : [
+    [L('Open the browser menu', 'افتح قايمة المتصفح'), '⋮'],
+    [L('Choose “Add to Home screen” or “Install app”', 'اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»'), '+'],
+    [L('Confirm', 'وافق'), '✓'],
+  ];
+  const list = `<ol>${steps.map(step).join('')}</ol>`;
+  const box = document.createElement('aside');
+  box.className = 'get-app';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-labelledby', 'get-app-title');
+  box.innerHTML = `<header><img src="assets/app-192.png" width="192" height="192" alt=""><div>
+      <h2 id="get-app-title">${L('Download the app', 'نزّل الأبلكيشن')}</h2>
+      <p>${L('Free, and it works offline.', 'مجاني، وبيشتغل من غير نت.')}</p></div></header>
+    <button type="button" class="x" aria-label="${L('Close', 'اقفل')}">×</button>
+    <div class="how">${inApp ? `<p class="lead">${L('You are inside another app. Copy the link and open it in Chrome or Safari to install.', 'إنت فاتح من جوه أبلكيشن تاني. انسخ اللينك وافتحه في Chrome أو Safari عشان تسطّب.')}</p><button type="button" class="btn go">${L('Copy link', 'انسخ اللينك')}</button>`
+    : device === 'iphone' ? list : `<button type="button" class="btn go">${L('Install the app', 'سطّب الأبلكيشن')}</button>`}</div>
+    <button type="button" class="later">${L('Not now', 'مش دلوقتي')}</button>`;
+  const outside = e => { if (!box.contains(e.target)) { e.preventDefault(); e.stopPropagation(); close(); } };
+  const close = () => {
+    box.remove();
+    document.removeEventListener('click', outside, true);
+    store.set('st-app', String(Date.now()));
+  };
+  document.addEventListener('click', outside, true);
+  box.querySelector('.x').onclick = box.querySelector('.later').onclick = close;
+  box.onkeydown = e => { if (e.key === 'Escape') close(); };
+  const go = box.querySelector('.go');
+  if (go) go.onclick = async () => {
+    if (inApp) { copyLink(go); return; }
+    if (!installPrompt) { box.querySelector('.how').innerHTML = list; return; }
+    const p = installPrompt;
+    installPrompt = null;
+    await p.prompt();
+    close();
+  };
+  box.tabIndex = -1;
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+}
+{
+  const seen = store.get('st-app');
+  const quiet = seen === 'installed' || Date.now() - Number(seen || 0) < 7 * 864e5; // asks again after a week
+  const busy = $('devices') || form || $('lab-pad'); // the install page, the forms and the game
+  if (device !== 'computer' && !document.documentElement.classList.contains('app') && !quiet && !busy && !preview) setTimeout(offerApp, 1800);
+}
 if ($('devices')) {
   const mine = document.querySelector(`[data-device=${device}]`);
   mine.open = true; mine.classList.add('mine');
   $('devices').prepend(mine);
-  // Browsers inside other apps cannot install anything.
-  $('in-app').hidden = !/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/.test(ua);
-  $('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); $('copy').textContent = L('Copied', 'اتنسخ'); } catch { $('copy').textContent = location.href; }
-  };
+  $('in-app').hidden = !inApp;
+  $('copy').onclick = () => copyLink($('copy'));
   document.querySelectorAll('[data-install]').forEach(b => { b.onclick = async () => {
     if (!installPrompt) { b.parentElement.classList.add('manual'); b.nextElementSibling.scrollIntoView({ block: 'center' }); return; }
     const p = installPrompt;
