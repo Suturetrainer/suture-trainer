@@ -550,11 +550,17 @@ if (film) {
     $('film-btn').ariaLabel = film.paused ? L('Play the video', 'شغّل الفيديو') : L('Pause the video', 'وقّف الفيديو');
   };
   film.onplay = film.onpause = icon;
-  film.src = `assets/student${innerWidth <= 720 ? '-m' : ''}.mp4`;
+  film.src = `assets/kit${innerWidth <= 720 ? '-m' : ''}.mp4`;
   $('film-btn').onclick = () => { if (film.paused) film.play().catch(icon); else film.pause(); };
   icon();
   // The still picture stays for people who turned motion off or are saving data.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) film.play().catch(icon);
+}
+
+/* ---------- Package film: plays only while it is on screen ---------- */
+const setFilm = document.querySelector('.set video');
+if (setFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) setFilm.play().catch(() => {}); else setFilm.pause(); }, { threshold: .4 }).observe(setFilm);
 }
 
 /* ---------- Installable app: install.html ---------- */

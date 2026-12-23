@@ -1,12 +1,12 @@
 // Keeps the app working offline. Fresh files are used whenever there is a connection.
-const CACHE = 'suture-trainer-v11';
+const CACHE = 'suture-trainer-v12';
 const FILES = [
   './', 'product.html', 'how-to-use.html', 'videos.html', 'patterns.html', 'stitch.html', 'universities.html',
   'faq.html', 'contact.html', 'order.html', 'install.html',
-  'style.css?v=10', 'layout.js?v=10', 'app.js?v=10', 'config.js?v=10', 'manifest.webmanifest',
+  'style.css?v=11', 'layout.js?v=11', 'app.js?v=11', 'config.js?v=11', 'manifest.webmanifest',
   'assets/figtree-latin-wght-normal.woff2', 'assets/figtree-latin-wght-italic.woff2',
   'assets/alexandria-arabic-wght-normal.woff2', 'assets/alexandria-latin-wght-normal.woff2',
-  'assets/logo.webp', 'assets/student.jpg', 'assets/film.jpg',
+  'assets/logo.webp', 'assets/kit.jpg', 'assets/film.jpg',
   'assets/tool-holder.webp', 'assets/tool-scissors.webp', 'assets/tool-forceps.webp', 'assets/tool-dissect.webp', 'assets/tool-suture.webp', 'assets/tool-case.webp', 'assets/hero-mobile.jpg', 'assets/guided.png', 'assets/blank.png',
   'assets/belt.jpg', 'assets/fix-thigh.jpg', 'assets/fix-arm.jpg', 'assets/fix-table.jpg', 'assets/blindfold.jpg', 'assets/icon.svg', 'assets/app-192.png', 'assets/app-512.png',
 ];
