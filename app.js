@@ -431,16 +431,27 @@ const LIBRARY = [
   { en: 'The kit and the code', ar: 'الشنطة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
     { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
-    { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'guided.png', read: 'product.html' },
+    { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'film.jpg', film: 'assets/film.mp4', read: 'product.html' },
     { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح الشنطة', img: 'hero-mobile.jpg', read: 'product.html' } ] },
 ];
 function renderLibrary() {
   if (!$('library')) return;
   $('library').innerHTML = LIBRARY.map(g => `<h2>${L(g.en, g.ar)}</h2><ul class="cards vids" style="--n:${g.items.length}">${g.items.map(v => {
-    const film = VIDEOS[v.id], plays = film || v.board;
-    return `<li><a href="${film || v.board || v.read}"><span class="skin ${/hero|fix/.test(v.img) ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
+    const film = VIDEOS[v.id] || v.film, plays = film || v.board;
+    return `<li><a href="${film || v.board || v.read}"><span class="skin ${/hero|fix|film/.test(v.img) ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
       <span class="card-text"><b>${L(v.en, v.ar)}</b><span class="more">${film ? L('Watch the video', 'شوف الفيديو') : v.board ? L('Play on the board', 'شغّلها على الماكت') : L('Video not filmed yet. Read it for now', 'الفيديو لسه ماتصورش. اقراها دلوقتي')}</span></span></a></li>`;
   }).join('')}</ul>`).join('');
+  // Our own films open over the page; YouTube links leave it.
+  $('library').querySelectorAll('a[href$=".mp4"]').forEach(a => { a.onclick = e => { e.preventDefault(); openFilm(a.getAttribute('href')); }; });
+}
+function openFilm(src) {
+  const box = document.createElement('dialog');
+  box.className = 'film-box';
+  box.innerHTML = `<button type="button" aria-label="${L('Close', 'اقفل')}">×</button><video src="${src}" controls autoplay loop muted playsinline></video>`;
+  box.onclose = () => box.remove();
+  box.onclick = e => { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); };
+  document.body.append(box);
+  box.showModal();
 }
 
 /* ---------- 151 house officers: 80 felt under-prepared ---------- */
@@ -539,7 +550,7 @@ if (film) {
     $('film-btn').ariaLabel = film.paused ? L('Play the video', 'شغّل الفيديو') : L('Pause the video', 'وقّف الفيديو');
   };
   film.onplay = film.onpause = icon;
-  film.src = `assets/hero${innerWidth <= 720 ? '-m' : ''}.mp4`;
+  film.src = `assets/student${innerWidth <= 720 ? '-m' : ''}.mp4`;
   $('film-btn').onclick = () => { if (film.paused) film.play().catch(icon); else film.pause(); };
   icon();
   // The still picture stays for people who turned motion off or are saving data.
