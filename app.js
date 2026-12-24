@@ -653,17 +653,19 @@ if (setFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navig
 /* ---------- The printed boxes: press one to see its back ---------- */
 document.querySelectorAll('.turn').forEach(btn => {
   const img = btn.querySelector('img'), label = btn.querySelector('.turn-label');
+  const photo = img.dataset.frontSrc; // a photo of the box with its contents, where we have one
   let back = false;
   const say = () => {
-    label.textContent = back ? L('Show the front', 'وريني الوش') : L('Show the back', 'وريني الضهر');
+    label.textContent = back ? (photo ? L('Show the contents', 'وريني المحتويات') : L('Show the front', 'وريني الوش')) : L('Show the back', 'وريني الضهر');
     const navy = btn.dataset.box === 'navy';
-    img.alt = (navy ? L('The Premium box', 'علبة Premium') : L('The Standard box', 'علبة Standard')) + (back ? L(', back', '، من الضهر') : L(', front', '، من قدام'));
+    img.alt = (navy ? L('The Premium box', 'علبة Premium') : L('The Standard box', 'علبة Standard')) + (back ? L(', back', '، من الضهر') : photo ? L(' with everything in it: guided board, blank board, fixing belt and a suture with needle', ' بمحتوياتها: ماكت بالنقط، وماكت سادة، وحزام، وخيط بإبرته') : L(', front', '، من قدام'));
   };
   btn.onclick = async () => {
     back = !back; say();
-    const next = new Image(); next.src = `assets/box-${btn.dataset.box}-${back ? 'back' : 'front'}.webp`;
+    const next = new Image(); next.src = !back && photo || `assets/box-${btn.dataset.box}-${back ? 'back' : 'front'}.webp`;
     btn.classList.add('flip-out');
     await Promise.all([next.decode().catch(() => {}), new Promise(r => setTimeout(r, 250))]);
+    img.classList.toggle('photo', !back && !!photo);
     img.src = next.src; img.height = img.dataset[back ? 'back' : 'front'];
     btn.classList.remove('flip-out');
   };
