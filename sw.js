@@ -1,9 +1,9 @@
 // Keeps the app working offline. Fresh files are used whenever there is a connection.
-const CACHE = 'suture-trainer-v13';
+const CACHE = 'suture-trainer-v14';
 const FILES = [
   './', 'product.html', 'how-to-use.html', 'videos.html', 'patterns.html', 'stitch.html', 'universities.html',
   'faq.html', 'contact.html', 'order.html', 'install.html',
-  'style.css?v=12', 'layout.js?v=12', 'app.js?v=12', 'config.js?v=12', 'manifest.webmanifest',
+  'style.css?v=13', 'layout.js?v=13', 'app.js?v=13', 'config.js?v=13', 'manifest.webmanifest',
   'assets/figtree-latin-wght-normal.woff2', 'assets/figtree-latin-wght-italic.woff2',
   'assets/alexandria-arabic-wght-normal.woff2', 'assets/alexandria-latin-wght-normal.woff2',
   'assets/logo.webp', 'assets/kit.jpg', 'assets/film.jpg',
