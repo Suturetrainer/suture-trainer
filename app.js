@@ -658,7 +658,8 @@ document.querySelectorAll('.turn').forEach(btn => {
   const say = () => {
     label.textContent = back ? (photo ? L('Show the contents', 'وريني المحتويات') : L('Show the front', 'وريني الوش')) : L('Show the back', 'وريني الضهر');
     const navy = btn.dataset.box === 'navy';
-    img.alt = (navy ? L('The Premium box', 'علبة Premium') : L('The Standard box', 'علبة Standard')) + (back ? L(', back', '، من الضهر') : photo ? L(' with everything in it: guided board, blank board, fixing belt and a suture with needle', ' بمحتوياتها: ماكت بالنقط، وماكت سادة، وحزام، وخيط بإبرته') : L(', front', '، من قدام'));
+    img.alt = (navy ? L('The Premium box', 'علبة Premium') : L('The Standard box', 'علبة Standard')) + (back ? L(', back', '، من الضهر') : photo ? L(' with everything in it: guided board, blank board, fixing belt, a suture with needle', ' بمحتوياتها: ماكت بالنقط، وماكت سادة، وحزام، وخيط بإبرته')
+      + (navy ? L(', needle holder, scissors, tissue forceps and a scalpel with blade', '، وماسك إبرة، ومقص، وملقاط بسنون، ومشرط بسلاحه') : '') : L(', front', '، من قدام'));
   };
   btn.onclick = async () => {
     back = !back; say();
