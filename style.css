@@ -173,17 +173,17 @@ section h2{scroll-margin-top:6rem}
 .start h2{font-size:1.7rem;margin-bottom:1.1rem}
 .start .more{margin-top:.7rem;align-self:start}
 .tiles{display:grid;gap:.75rem;flex:1}
-.tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.five{grid-template-columns:repeat(5,1fr)}
+.tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.all{grid-template-columns:repeat(3,1fr)}
 .tiles a,.rows a,.rows button{border:1.5px solid #c3d3e6;border-radius:.8rem;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
 .tiles a:hover,.rows a:hover,.rows button:hover{border-color:var(--ink);background:#fff8e3}
 .tiles a{display:flex;flex-direction:column;gap:.7rem;height:100%;padding:.6rem .5rem .8rem;text-align:center;font-weight:600;font-size:.92rem;line-height:1.35}
 .tiles img{width:100%;flex:1 1 6.6rem;object-fit:contain;mix-blend-mode:multiply}
 .tiles .skin{display:block;flex:1 1 6.6rem;padding:.35rem;border-radius:.45rem}
-.tiles.five a{padding-inline:.35rem;font-size:.85rem}
+.tiles.all a{padding-inline:.35rem;font-size:.85rem}
 .skin{background:var(--skin)}
 .art{display:block;width:100%;height:100%}
 .art .draw{animation:none;stroke-dasharray:none}.art .thread{stroke-width:9}.art .under{stroke-width:6}
-[lang=ar] .tiles.five a{font-size:.76rem}
+[lang=ar] .tiles.all a{font-size:.76rem}
 .tiles a>span:last-child{min-height:2.7em;display:grid;place-items:center}
 .rows{display:grid;gap:.75rem;flex:1}
 .rows a,.rows button{display:flex;align-items:center;gap:1rem;height:100%;width:100%;padding:.55rem .9rem;text-align:start;font:400 1rem/1.4 var(--font);cursor:pointer}
@@ -191,10 +191,9 @@ section h2{scroll-margin-top:6rem}
 .coin{flex:none;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:50%;background:var(--yellow);font:800 1.4rem Figtree,sans-serif}
 .live h2{font-size:clamp(1.9rem,3.3vw,5rem)}
 .packs{background:var(--pale);padding:3.2rem 0 3.6rem}
-.set{display:grid;grid-template-columns:28rem minmax(0,30rem);gap:2.2rem;align-items:center;margin:2.4rem 0 0}
-.set video{display:block;width:100%;height:auto;border-radius:1rem}
-.set h3{font-size:1.5rem}.set p{margin:.5rem 0 .8rem}
-@media(max-width:720px){.set{grid-template-columns:minmax(0,1fr);gap:.8rem;margin-top:1.4rem}.set h3{font-size:1.2rem}.set p{font-size:.9rem}}
+.films ul{list-style:none;margin:1.2rem 0 .8rem;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.films video{display:block;width:100%;height:auto;border-radius:1rem;margin-bottom:.6rem}
+@media(max-width:720px){.films ul{grid-template-columns:minmax(0,1fr);gap:1rem}}
 .packs .wrap>ul{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:1.6rem}
 .pack{display:flex;flex-direction:column;padding:1.7rem 1.6rem;border-radius:1.2rem;background:#fff}
 .pack.pro{background:var(--navy);color:#fff}.pack.premium{background:var(--yellow)}
@@ -437,7 +436,7 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
 @media(max-width:620px){
  .top .btn.small{width:2.75rem;padding:0}.top .btn.small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .logo img{width:8.4rem}
- .tiles.five{grid-template-columns:repeat(6,1fr)}.tiles.five li{grid-column:span 2}.tiles.five li:nth-child(n+4){grid-column:span 3}
+ .tiles.all{grid-template-columns:repeat(3,1fr)}
  .tiles a{font-size:.86rem}.tiles.three img{height:4.6rem}
  .cards,.vids{grid-template-columns:1fr;gap:.8rem}
  .cards a{flex-direction:row}.cards .skin{flex:none;width:7.5rem;height:auto;min-height:9rem;padding:.6rem}.vids .skin{min-height:7rem}
@@ -488,10 +487,10 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
  .quick a:active{background:var(--yellow)}.quick .ico{width:1.8rem;height:1.8rem}
 
  /* Swipe rows: the next card always peeks in from the side. */
- .tiles.five,.packs .wrap>ul,.fix ul,.steps ol,.vids,.kit .wrap{display:flex;gap:.8rem;margin-inline:-5vw;padding-inline:5vw;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:5vw;scrollbar-width:none;overscroll-behavior-x:contain}
+ .tiles.all,.packs .wrap>ul,.fix ul,.steps ol,.vids,.kit .wrap{display:flex;gap:.8rem;margin-inline:-5vw;padding-inline:5vw;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:5vw;scrollbar-width:none;overscroll-behavior-x:contain}
  .packs .wrap>ul,.fix ul,.steps ol{margin-block:0}
- .tiles.five li,.pack,.fix ul>li,.steps li,.vids li,.kit article{flex:none;scroll-snap-align:start}
- .tiles.five li{width:7rem}.tiles.five .skin{height:6rem;flex:none}
+ .tiles.all li,.pack,.fix ul>li,.steps li,.vids li,.kit article{flex:none;scroll-snap-align:start}
+ .tiles.all li{width:7rem}.tiles.all .skin{height:6rem;flex:none}
  .pack{width:80vw;padding:1.2rem}.home .pack{width:auto}
  .pack .tray{height:auto;margin:.8rem 0;padding:.7rem}.pack ul{gap:.3rem}.price{margin:.9rem 0 .7rem}
  .fix ul>li{width:80vw}.fix ol{display:grid;margin:0;padding:0;overflow:visible}.fix ol li{width:auto}
@@ -564,9 +563,9 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
 }
 @media(prefers-reduced-motion:reduce){.turn img,.teaser img{transition:none}}
 .box-one{display:flex;flex-direction:column}.box-one .price{margin-top:auto;padding-top:1.3rem}.box-one .btn{align-self:flex-start;margin-top:.8rem}
-.boxes .set{margin-top:3rem}
+.boxes .films{margin-top:3rem}
 .tease{text-align:center}.tease a:first-child{display:grid;align-items:center;aspect-ratio:1.46}.tease .price{min-height:1.7em;white-space:nowrap}.tease h3{margin-top:1rem;font-size:1.5rem}.tease .price{margin:.2rem 0 .9rem}
-@media(max-width:720px){.boxes .set{margin-top:1.3rem}.box-one .btn{align-self:stretch;text-align:center}
+@media(max-width:720px){.boxes .films{margin-top:1.3rem}.box-one .btn{align-self:stretch;text-align:center}
  .tease h3{margin-top:.5rem;font-size:1.15rem}.tease .price{margin:.1rem 0 .6rem;font-size:.85rem}.teaser .tease .btn{display:flex;justify-content:center;padding:.4rem .5rem;min-height:2.75rem;font-size:.92rem}.teaser .wrap>div.tease{grid-column:auto}}
 
 /* ---------- Order in three steps ---------- */
@@ -597,3 +596,5 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
  .review div{grid-template-columns:1fr auto;gap:0 .8rem;padding:.5rem 0}.review dt{font-size:.85rem}.review dd{grid-row:2;grid-column:1}.review button{grid-row:1/3;grid-column:2}
  .nav{flex-wrap:nowrap}.nav .btn{flex:1}.nav .line{flex:0 0 auto}#send{width:auto;min-width:0}.nav .status:empty{display:none}.nav:has(.status:not(:empty)){flex-wrap:wrap}
 }
+
+@media(min-width:721px){[data-stitch-cards]{grid-template-columns:repeat(3,1fr)}.tiles.all .skin{flex-basis:4.6rem;height:4.6rem}}

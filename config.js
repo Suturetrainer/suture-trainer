@@ -12,6 +12,7 @@ window.ST_VIDEOS = {
   fixing: '',
   interrupted: '',
   continuous: '',
+  ford: '',
   horizontal: '',
   vertical: '',
   cruciate: '',

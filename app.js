@@ -41,6 +41,9 @@ const STITCHES = [
   { id: 'continuous', en: 'Continuous (running)', ar: 'المتصلة', code: '01234', sup: '²', repeat: ['5678'], joined: true,
     use: ['Long wounds with little tension, because it is fast.', 'الجروح الطويلة اللي جلدها مش مشدود، لأنها سريعة.'],
     con: ['If the thread breaks, the whole line can open.', 'لو الخيط اتقطع، ممكن الخياطة كلها تفك.'] },
+  { id: 'ford', en: 'Ford interlocking', ar: 'المتصلة المتشابكة', code: '012/34/', sup: '²', repeat: ['56/78/'], joined: true,
+    use: ['Long, straight wounds. A common choice for thick skin, such as cattle.', 'الجروح الطويلة المستقيمة. اختيار شائع للجلد السميك، زي جلد الأبقار.'],
+    con: ['It uses more thread than the plain running stitch and is slower to take out.', 'بتاخد خيط أكتر من المتصلة العادية، وفكّها أبطأ.'] },
   { id: 'horizontal', en: 'Horizontal mattress', ar: 'المرتبة الأفقية', code: '12430', repeat: ['56870'],
     use: ['Skin that is fragile or under tension.', 'الجلد المشدود أو الضعيف.'],
     con: ['Pulled too tight, it can strangle the skin and leave a mark.', 'لو اتشدت زيادة، تخنق الجلد وتسيب أثر.'] },
@@ -61,23 +64,37 @@ const line = (p, q, under) =>
 const knotAt = ([x, y]) =>
   `<g class="thread"><path d="M${x - 2} ${y}l-13 -15M${x} ${y}l15 -14"/><circle cx="${x}" cy="${y}" r="5" fill="#101820"/></g>`;
 
+// The dots in a code, without its knots (0) and locks (/).
+const dotsIn = code => [...code].filter(k => k !== '0' && k !== '/');
+// In a locking stitch the thread is left as a loose loop around the dot where the needle will come out.
+const slackLoop = ([x, y], [a, b]) =>
+  `<path class="thread draw slack" pathLength="1" d="M${x} ${y}C${y === b ? `60 ${y - 62} 60 ${y + 62}` : `70 ${y + 80} 90 ${b + 90}`} ${a} ${b}"/>`;
+
 // Draws character n of a code. `from` is the dot the thread arrives from.
 function strand(code, n, from) {
-  const c = code[n], pts = [...code.slice(0, n)].filter(k => k !== '0');
+  const c = code[n], pts = dotsIn(code.slice(0, n));
   if (c === '0') {
     if (!n) { const [x, y] = DOTS[code[1]]; return knotAt([x, y - 6]); }
     const a = DOTS[pts.at(-1)], b = DOTS[pts[0]];
     return line(a, b) + knotAt([a[0] + (b[0] - a[0]) * .82, a[1] + (b[1] - a[1]) * .82]);
   }
+  if (c === '/') {
+    // Pulled tight, the loop runs along the wound, hooks the thread at the exit and crosses back to the entry.
+    const back = pts.at(-3) || from, path = [back, pts.at(-1), pts.at(-2)].filter(Boolean).map(k => DOTS[k]);
+    return `<path class="thread draw" pathLength="1" stroke-linejoin="round" d="M${path.join('L')}"/>`;
+  }
+  if (code.includes('/') && pts.length % 2 === 0) return slackLoop(DOTS[pts.at(-1) || from || c], DOTS[c]);
   if (pts.length) return line(DOTS[pts.at(-1)], DOTS[c], pts.length % 2 === 1);
   return from ? line(DOTS[from], DOTS[c]) : '';
 }
 
 // A small picture of a finished stitch, drawn from its code.
 function stitchArt(s) {
-  let last = s.joined && s.code.at(-1);
-  const all = [...s.code].map((_, n) => strand(s.code, n)).join('')
-    + s.repeat.map(code => [...code].map((_, n) => strand(code, n, n === 0 && last)).join('')).join('')
+  const last = s.joined && dotsIn(s.code).at(-1);
+  // A finished stitch has no loose loops left.
+  const tight = (...step) => { const svg = strand(...step); return svg.includes('slack') ? '' : svg; };
+  const all = [...s.code].map((_, n) => tight(s.code, n)).join('')
+    + s.repeat.map(code => [...code].map((_, n) => tight(code, n, last)).join('')).join('')
     + (s.joined ? knotAt(DOTS[8]) : '');
   return `<svg class="art" viewBox="40 22 300 396" aria-hidden="true"><path fill="#b3261e" d="${woundPath(0)}"/>
     ${Object.entries(DOTS).filter(([k]) => /\d/.test(k) || s.code.includes('A')).map(([, [x, y]]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join('')}${all}</svg>`;
@@ -85,19 +102,20 @@ function stitchArt(s) {
 
 // Describes one step of a code: the needle goes in at one dot and out at the next.
 function stepText(s, i) {
-  const c = s.code[i], n = [...s.code.slice(0, i)].filter(k => k !== '0').length;
+  const c = s.code[i], n = dotsIn(s.code.slice(0, i)).length;
   if (c === '0') return i ? L('Tie the knot', 'اعقد') : L('Tie the starting knot', 'اعقد عقدة البداية');
+  if (c === '/') return L('Pass the needle through the loop, then pull tight', 'عدّي الإبرة من جوه اللوب وبعدين شد');
   const far = /[A-H]/.test(c);
   return n % 2
     ? L(`Out at the ${far ? 'far' : 'near'} dot`, `اطلع من النقطة ${far ? 'البعيدة' : 'القريبة'}`)
     : L(`In at the ${far ? 'far' : 'near'} dot`, `ادخل من النقطة ${far ? 'البعيدة' : 'القريبة'}`);
 }
 
-// The whole wound as single moves: every dot and knot, in order.
+// The whole wound as single moves: every dot, knot and lock, in order.
 function movesOf(s) {
   const units = [s.code, ...s.repeat], moves = [];
   units.forEach((code, u) => [...code].forEach((key, n) => {
-    const from = s.joined && u && n === 0 ? units[u - 1].at(-1) : null;
+    const from = s.joined && u ? dotsIn(units[u - 1]).at(-1) : null;
     moves.push({ code, n, key, unit: u, from, at: s.joined && u ? n + 1 : n, ends: n === code.length - 1 });
   }));
   if (s.joined) moves.push({ code: '0', n: 0, key: '0', unit: units.length - 1, at: 0, last: true, ends: true });
@@ -105,12 +123,14 @@ function movesOf(s) {
 }
 const knotSpot = m => {
   if (m.last) return DOTS[8];
-  const pts = [...m.code.slice(0, m.n)].filter(k => k !== '0');
+  const pts = dotsIn(m.code.slice(0, m.n));
   if (!pts.length) return [DOTS[m.code[1]][0], DOTS[m.code[1]][1] - 6];
   const a = DOTS[pts.at(-1)], b = DOTS[pts[0]];
   return [a[0] + (b[0] - a[0]) * .82, a[1] + (b[1] - a[1]) * .82];
 };
-const spotOf = m => (m.key === '0' ? knotSpot(m) : DOTS[m.key]);
+// The lock sits on the loose loop, just outside the dot the needle came out of.
+const lockSpot = m => { const [x, y] = DOTS[dotsIn(m.code.slice(0, m.n)).at(-1)]; return [x - 38, y]; };
+const spotOf = m => (m.key === '0' ? knotSpot(m) : m.key === '/' ? lockSpot(m) : DOTS[m.key]);
 
 // A board you can stitch. As a game it has three rounds: watch the needle, stitch it, then stitch without the dots.
 // With { game: false } it only plays. `next(stitch)` gives the button shown after the last round.
@@ -140,7 +160,7 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
   const close = f => q('.wound').setAttribute('d', woundPath(1 - f));
   const now = () => moves[i];
   // Between an odd dot and the next one the needle is under the skin.
-  const under = () => { const m = now(); return !!m && m.key !== '0' && [...m.code.slice(0, m.n)].filter(k => k !== '0').length % 2 === 1; };
+  const under = () => { const m = now(); return !!m && !!DOTS[m.key] && dotsIn(m.code.slice(0, m.n)).length % 2 === 1; };
 
   function moveNeedle(p) {
     tip = p;
@@ -156,12 +176,17 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
     const code = shown.last ? moves[moves.length - 2].code + '0' : shown.code, n = shown.last ? code.length - 1 : shown.n;
     q('.code').innerHTML = [...code].map((k, c) => `<span class="${!m || c < n ? 'past' : c === n ? 'now' : ''}">${k}</span>`).join('') + (s.sup && !shown.unit ? `<span class="sup">${s.sup}</span>` : '');
     box.querySelectorAll('.dot').forEach(d => { d.classList.remove('hint'); d.classList.toggle('next', !!m && d.dataset.k === m.key); });
-    tie.classList.toggle('on', m?.key === '0');
-    if (m?.key === '0') tie.setAttribute('transform', `translate(${spotOf(m)})`);
+    const button = !!m && !DOTS[m.key];
+    tie.classList.toggle('on', button);
+    if (button) {
+      tie.setAttribute('transform', `translate(${spotOf(m)})`);
+      tie.setAttribute('aria-label', m.key === '/' ? L('Lock the loop', 'اقفل اللوب') : L('Tie the knot', 'اعقد'));
+      tie.querySelector('text').textContent = m.key;
+    }
     if (m) {
       const step = m.last ? L('Tie the last knot', 'اعقد آخر عقدة') : stepText(m, m.n);
       say.textContent = !playing ? `${m.key}: ${step}`
-        : round === 'blank' ? `${step}: ${m.key === '0' ? L('the yellow 0', 'الصفر الأصفر') : L(`where is ${m.key}?`, `فين ${m.key}؟`)}`
+        : round === 'blank' ? `${step}: ${m.key === '0' ? L('the yellow 0', 'الصفر الأصفر') : m.key === '/' ? L('the yellow /', 'علامة / الصفرا') : L(`where is ${m.key}?`, `فين ${m.key}؟`)}`
         : `${step}: ${L('take the needle to', 'ودّي الإبرة على')} ${m.key}`;
     }
     needle.style.display = m ? '' : 'none';
@@ -172,8 +197,9 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
   // Makes the current move and gets ready for the next one.
   function stitch() {
     const m = now();
+    if (m.key === '/') threads.querySelector('.slack')?.remove();
     threads.insertAdjacentHTML('beforeend', m.last ? knotAt(DOTS[8]) : strand(m.code, m.n, m.from));
-    last = spotOf(m);
+    last = m.key === '/' ? DOTS[dotsIn(m.code.slice(0, m.n)).at(-1)] : spotOf(m);
     if (m.ends) close((m.unit + 1) / (s.repeat.length + 1));
     i++;
     paint(); moveNeedle(tip);
@@ -261,11 +287,12 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
     dot.classList.remove('wrong'); void dot.getBoundingClientRect(); dot.classList.add('wrong');
     right?.classList.add('hint');
     say.textContent = m.key === '0' ? L('The needle is done here. Tap the yellow 0.', 'الإبرة خلصت هنا. دوس على الصفر الأصفر.')
+      : m.key === '/' ? L('First lock it. Take the needle through the loop, to the yellow /.', 'اقفل اللوب الأول. عدّي الإبرة من جواه لحد علامة / الصفرا.')
       : L(`That is ${key}. The code asks for ${m.key}.`, `دي ${key}. الكود عايز ${m.key}.`);
   }
   function press(key) {
     if (!live()) return;
-    if (key === now().key) { buzz(12); stitch(); } else if (key !== '0') wrong(key);
+    if (key === now().key) { buzz(12); stitch(); } else if (DOTS[key]) wrong(key);
   }
   function drop(p) {
     if (!live()) return;
@@ -296,9 +323,9 @@ function makePad(box, { onStep, onDone, next, game = true } = {}) {
   // Keyboards and screen readers use the dots as buttons.
   svg.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); press(e.target.dataset.k || '0');
+    e.preventDefault(); press(e.target.dataset.k || now()?.key);
   });
-  svg.addEventListener('click', e => { const t = e.target.closest('.dot,.tie'); if (e.detail === 0 && t) press(t.dataset.k || '0'); });
+  svg.addEventListener('click', e => { const t = e.target.closest('.dot,.tie'); if (e.detail === 0 && t) press(t.dataset.k || now()?.key); });
   if (game) q('.rounds').onclick = e => { const b = e.target.closest('button'); if (b) start(b.dataset.round); };
 
   return {
@@ -319,7 +346,7 @@ const done = new Set((store.get('st-done') || '').split(',').filter(id => STITCH
 function showProgress() {
   if (!$('progress')) return;
   $('progress').textContent = done.size === STITCHES.length
-    ? L('You have done all five stitches.', 'خلّصت الخمس غرز كلهم.')
+    ? L('You have done all six stitches.', 'خلّصت الست غرز كلهم.')
     : L(`${done.size} of ${STITCHES.length} stitches done`, `خلّصت ${done.size} من ${STITCHES.length} غرز`);
 }
 const stitchUrl = s => `stitch.html?s=${s.id}`;
@@ -432,7 +459,7 @@ const LIBRARY = [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
     { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
     { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'film.jpg', film: 'assets/film.mp4', read: 'product.html' },
-    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'hero-mobile.jpg', read: 'product.html' } ] },
+    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'standard-film.jpg', film: 'assets/standard-film.mp4', read: 'product.html' } ] },
 ];
 function renderLibrary() {
   if (!$('library')) return;
@@ -644,10 +671,10 @@ if (film) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) film.play().catch(icon);
 }
 
-/* ---------- Package film: plays only while it is on screen ---------- */
-const setFilm = document.querySelector('.set video');
-if (setFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) setFilm.play().catch(() => {}); else setFilm.pause(); }, { threshold: .4 }).observe(setFilm);
+/* ---------- Package films: each plays only while it is on screen ---------- */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+  const seen = new IntersectionObserver(all => all.forEach(({ target, isIntersecting }) => { if (isIntersecting) target.play().catch(() => {}); else target.pause(); }), { threshold: .4 });
+  document.querySelectorAll('.films video').forEach(v => seen.observe(v));
 }
 
 /* ---------- The printed boxes: press one to see its back ---------- */
