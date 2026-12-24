@@ -5,7 +5,7 @@ create table public.reservations (
   phone text not null check (phone ~ '^01[0125][0-9]{8}$'),
   field text not null check (field in ('human','vet','dental','other')),
   organization text check (char_length(organization) <= 120),
-  -- starter is the Normal pack
+  -- starter is Standard; pro was merged into premium and stays valid for older rows
   interest text not null check (interest in ('starter','pro','premium','refill','course','institution','question')),
   quantity integer not null default 1 check (quantity between 1 and 5000),
   note text check (char_length(note) <= 500),

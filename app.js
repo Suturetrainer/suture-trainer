@@ -428,11 +428,11 @@ if ($('playlist')) {
 const VIDEOS = window.ST_VIDEOS || {};
 const LIBRARY = [
   { en: 'Suture techniques', ar: 'الغرز', items: STITCHES.map(s => ({ id: s.id, en: s.en, ar: s.ar, art: () => stitchArt(s), board: `${stitchUrl(s)}` })) },
-  { en: 'The kit and the code', ar: 'الشنطة والكود', items: [
+  { en: 'The kit and the code', ar: 'العلبة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
     { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
     { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'film.jpg', film: 'assets/film.mp4', read: 'product.html' },
-    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح الشنطة', img: 'hero-mobile.jpg', read: 'product.html' } ] },
+    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'hero-mobile.jpg', read: 'product.html' } ] },
 ];
 function renderLibrary() {
   if (!$('library')) return;
@@ -471,14 +471,14 @@ function syncInterest() {
   if (!asking) $('qty-box').hidden = picked() === 'course';
   if ($('pick-note')) $('pick-note').textContent = document.querySelector(`[data-pick="${picked()}"] span`).textContent;
   $('send').textContent = {
-    starter: L('Order Normal', 'اطلب Normal'), pro: L('Order Pro', 'اطلب Pro'), premium: L('Order Premium', 'اطلب Premium'), refill: L('Order boards', 'اطلب ماكتات'),
+    starter: L('Order Standard', 'اطلب Standard'), premium: L('Order Premium', 'اطلب Premium'), refill: L('Order boards', 'اطلب ماكتات'),
     question: L('Send my question', 'ابعت سؤالي'),
     course: L('Register my interest', 'سجّل اهتمامي'), institution: L('Request an offer', 'اطلب عرض'),
   }[picked()];
 }
 // order.html?for=refill&field=vet arrives with those answers chosen.
 if (form && !asking) {
-  const want = query.get('for');
+  const asked = query.get('for'), want = asked === 'pro' ? 'premium' : asked; // Pro is now Premium; old links still work
   if ([...form.elements.interest].some(r => r.value === want)) form.elements.interest.value = want;
   if ([...$('field').options].some(o => o.value === query.get('field'))) $('field').value = query.get('field');
   document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', e => {
@@ -570,7 +570,7 @@ document.querySelectorAll('.turn').forEach(btn => {
   const say = () => {
     label.textContent = back ? L('Show the front', 'وريني الوش') : L('Show the back', 'وريني الضهر');
     const navy = btn.dataset.box === 'navy';
-    img.alt = (navy ? L('The navy box', 'العلبة الكحلي') : L('The white and yellow box', 'العلبة البيضا والصفرا')) + (back ? L(', back', '، من الضهر') : L(', front', '، من قدام'));
+    img.alt = (navy ? L('The Premium box', 'علبة Premium') : L('The Standard box', 'علبة Standard')) + (back ? L(', back', '، من الضهر') : L(', front', '، من قدام'));
   };
   btn.onclick = async () => {
     back = !back; say();
