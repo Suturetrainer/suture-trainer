@@ -466,12 +466,89 @@ const preview = !!window.ST_PREVIEW;
 if (preview && form) { $('preview-note').hidden = false; $('send').disabled = true; }
 
 const picked = () => form.elements.interest.value;
+const delivers = () => ['starter', 'premium', 'refill'].includes(picked()); // the others need no address
+
+// The order form is three steps: package, details, review. The contact form has none.
+const steps = form ? [...form.querySelectorAll('.step')] : [];
+let step = 0, orderCode = '';
+function showStep(n, focus = true) {
+  step = n;
+  steps.forEach((s, i) => { s.hidden = i !== n; });
+  [...$('order-steps').children].forEach((li, i) => {
+    li.className = i < n ? 'past' : '';
+    if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  $('back').hidden = !n;
+  $('status').textContent = '';
+  if (n === 2) renderReview();
+  syncInterest();
+  if (!focus) return;
+  (n === 2 ? $('review-title') : n ? $('name') : form.elements.interest[0]).focus({ preventScroll: true });
+  if (form.getBoundingClientRect().top < 0) form.scrollIntoView();
+}
+function readRow() {
+  const interest = picked();
+  return {
+    full_name: $('name').value.trim(), phone: cleanPhone($('phone').value), field: $('field').value,
+    organization: $('org').value.trim() || null, interest,
+    note: asking ? $('note').value.trim() : null,
+    quantity: asking || interest === 'course' ? 1 : Number(latin($('qty').value)), consent: $('consent').checked,
+    ...(!asking && delivers() ? { governorate: $('gov').value, address: $('address').value.trim() } : {}),
+  };
+}
+function renderReview() {
+  const row = readRow(), text = el => el.options[el.selectedIndex].textContent;
+  const lines = [
+    [L('Package', 'الباقة'), form.querySelector('[name=interest]:checked + span').textContent, 0],
+    ...(row.interest === 'course' ? [] : [[L('Quantity', 'العدد'), row.quantity, 0]]),
+    // Only Standard has an expected price so far. Delivery is agreed on the call.
+    ...(delivers() ? [[L('Price', 'السعر'), row.interest === 'starter'
+      ? L(`Expected EGP ${(200 * row.quantity).toLocaleString('en')}, before delivery`, `المتوقع ${(200 * row.quantity).toLocaleString('en')} جنيه، غير التوصيل`)
+      : L('We tell you on the call', 'هنبلغك بيه في المكالمة'), null]] : []),
+    [L('Name', 'الاسم'), row.full_name, 1], [L('Mobile number', 'رقم الموبايل'), row.phone, 1],
+    [L('Field', 'المجال'), text($('field')), 1],
+    ...(row.organization ? [[L('University or workplace', 'الجامعة أو المكان'), row.organization, 1]] : []),
+    ...(delivers() ? [[L('Deliver to', 'التوصيل لـ'), `${text($('gov'))}${L(', ', '، ')}${row.address}`, 1]] : []),
+  ];
+  $('review').replaceChildren(...lines.map(([name, value, back]) => {
+    const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = name; dd.textContent = value; dd.dir = 'auto';
+    div.append(dt, dd);
+    if (back !== null) {
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.textContent = L('Change', 'غيّر');
+      edit.setAttribute('aria-label', `${L('Change', 'غيّر')}: ${name}`);
+      edit.onclick = () => showStep(back);
+      div.append(edit);
+    }
+    return div;
+  }));
+}
+// Letters and digits that are hard to confuse when read out on the phone.
+const newCode = () => 'ST-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+function renderDone(row) {
+  $('order-code').textContent = row.order_code;
+  const when = delivers()
+    ? [L(`We call you on ${row.phone} when your box is ready, with the final price and the delivery cost.`, `هنكلمك على ${row.phone} لما علبتك تبقى جاهزة، ونبلغك بالسعر النهائي وتكلفة التوصيل.`),
+      L('You confirm or cancel on the call. Nothing is paid before that.', 'تأكد أو تلغي في المكالمة. مفيش أي دفع قبلها.'),
+      L('We agree the payment and the delivery date with you.', 'نتفق معاك على طريقة الدفع وميعاد التوصيل.')]
+    : [L(`We call you on ${row.phone} with the details.`, `هنكلمك على ${row.phone} بالتفاصيل.`), L('You decide then. Nothing is paid now.', 'ساعتها تقرر. مفيش أي دفع دلوقتي.')];
+  $('next-steps').replaceChildren(...when.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  const number = window.ST_CONTACT?.whatsapp;
+  $('order-wa').hidden = !number;
+  // The message carries only the order number, never personal details.
+  $('order-wa').href = `https://wa.me/${number}?text=${encodeURIComponent(L(`Hello, I am asking about my order ${row.order_code}`, `أهلاً، بسأل عن طلبي رقم ${row.order_code}`))}`;
+}
 function syncInterest() {
   if (!form) return;
-  if (!asking) $('qty-box').hidden = picked() === 'course';
+  if (!asking) {
+    $('qty-box').hidden = picked() === 'course';
+    $('delivery').hidden = !delivers();
+  }
   if ($('pick-note')) $('pick-note').textContent = document.querySelector(`[data-pick="${picked()}"] span`).textContent;
+  if (step < 2 && !asking) { $('send').textContent = step ? L('Review the order', 'راجع الطلب') : L('Continue', 'كمّل'); return; }
   $('send').textContent = {
-    starter: L('Order Standard', 'اطلب Standard'), premium: L('Order Premium', 'اطلب Premium'), refill: L('Order boards', 'اطلب ماكتات'),
+    starter: L('Confirm the order', 'أكّد الطلب'), premium: L('Confirm the order', 'أكّد الطلب'), refill: L('Confirm the order', 'أكّد الطلب'),
     question: L('Send my question', 'ابعت سؤالي'),
     course: L('Register my interest', 'سجّل اهتمامي'), institution: L('Request an offer', 'اطلب عرض'),
   }[picked()];
@@ -483,9 +560,14 @@ if (form && !asking) {
   if ([...$('field').options].some(o => o.value === query.get('field'))) $('field').value = query.get('field');
   document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
-    form.elements.interest.value = a.dataset.pick; syncInterest();
-    form.scrollIntoView({ block: 'nearest' }); $('name').focus({ preventScroll: true });
+    form.elements.interest.value = a.dataset.pick;
+    showStep(0);
   }));
+  $('back').onclick = () => showStep(step - 1);
+  form.addEventListener('input', e => { // a corrected field should stop looking wrong
+    const err = $(e.target.id + '-e');
+    if (err) { err.textContent = ''; e.target.removeAttribute('aria-invalid'); }
+  });
 }
 form?.addEventListener('change', e => { if (e.target.name === 'interest') syncInterest(); });
 
@@ -498,10 +580,15 @@ function check(row) {
     phone: !/^01[0125]\d{8}$/.test(row.phone) && L('Enter an 11-digit Egyptian mobile number starting with 010, 011, 012 or 015.', 'اكتب رقم موبايل مصري من 11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015.'),
     field: !row.field && L('Choose your field.', 'اختار مجالك.'),
     ...(asking ? { note: row.note.length < 3 && L('Write your question.', 'اكتب سؤالك.') } : { qty: !(Number.isInteger(row.quantity) && row.quantity >= 1 && row.quantity <= 5000) && L('Enter a number from 1 to 5000.', 'اكتب عدد من 1 لـ 5000.') }),
+    ...('address' in row ? {
+      gov: !row.governorate && L('Choose your governorate.', 'اختار محافظتك.'),
+      address: row.address.length < 5 && L('Write the address we should deliver to.', 'اكتب العنوان اللي هنوصّل عليه.'),
+    } : {}),
     consent: !row.consent && L('We need your permission to call you.', 'محتاجين موافقتك عشان نقدر نكلمك.'),
   };
   let first;
   for (const [id, msg] of Object.entries(errors)) {
+    if (steps.length && !steps[step].contains($(id))) continue; // each step checks its own fields
     $(id + '-e').textContent = msg || '';
     $(id).setAttribute('aria-invalid', !!msg);
     if (msg) first ??= $(id);
@@ -513,16 +600,12 @@ function check(row) {
 form?.addEventListener('submit', async e => {
   e.preventDefault();
   if (preview || $('send').disabled) return;
-  const interest = picked();
-  const row = {
-    full_name: $('name').value.trim(), phone: cleanPhone($('phone').value), field: $('field').value,
-    organization: $('org').value.trim() || null, interest,
-    note: asking ? $('note').value.trim() : null,
-    quantity: asking || interest === 'course' ? 1 : Number(latin($('qty').value)), consent: $('consent').checked,
-  };
+  const row = readRow();
   $('status').textContent = '';
   if (!check(row)) return;
+  if (!asking && step < 2) { showStep(step + 1); return; }
   if ($('website').value) return; // filled only by bots
+  if (!asking) row.order_code = orderCode ||= newCode(); // kept on a retry, so one order is never saved twice
   $('send').disabled = true; $('send').textContent = L('Saving…', 'بنسجّل…');
   try {
     const res = await fetch(`${cfg.supabaseUrl}/rest/v1/reservations`, {
@@ -530,9 +613,12 @@ form?.addEventListener('submit', async e => {
       headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(row),
     });
-    if (!res.ok) throw new Error(res.status);
-    $('done-text').textContent = L(`Thank you, ${row.full_name}. We will call you on ${row.phone}.`, asking ? `سؤالك وصل يا ${row.full_name}. هنكلمك على ${row.phone}.` : `سجّلنا طلبك يا ${row.full_name}. هنكلمك على ${row.phone}.`);
-    form.reset(); syncInterest();
+    if (!res.ok && !(res.status === 409 && orderCode)) throw new Error(res.status);
+    $('done-text').textContent = L(asking ? `Thank you, ${row.full_name}. We will call you on ${row.phone}.` : `Thank you, ${row.full_name}. We have your order.`, asking ? `سؤالك وصل يا ${row.full_name}. هنكلمك على ${row.phone}.` : `شكراً يا ${row.full_name}. طلبك وصلنا.`);
+    if (!asking) renderDone(row);
+    orderCode = '';
+    form.reset();
+    if (asking) syncInterest(); else showStep(0, false);
     form.hidden = true; $('done').hidden = false; $('done').focus();
   } catch {
     $('status').textContent = L(asking ? 'Your question was not sent. Check your connection and try again. It is still here.' : 'Your order was not saved. Check your connection and try again. Your details are still here.', asking ? 'السؤال ماتبعتش. اتأكد من النت ودوس تاني، كلامك لسه مكتوب.' : 'الطلب ماتسجلش. اتأكد من النت ودوس تاني، بياناتك لسه مكتوبة.');
@@ -540,7 +626,7 @@ form?.addEventListener('submit', async e => {
   }
   $('send').disabled = false;
 });
-if (form) $('again').onclick = () => { $('done').hidden = true; form.hidden = false; $('name').focus(); };
+if (form) $('again').onclick = () => { $('done').hidden = true; form.hidden = false; if (asking) $('name').focus(); else showStep(0); };
 
 /* ---------- Home film ---------- */
 const film = $('film');
@@ -711,6 +797,7 @@ function setLang(next) {
   document.querySelectorAll('.err').forEach(p => { p.textContent = ''; });
   pads.splice(0).forEach(p => p.stop());
   renderStitchLinks(); renderPractice(); renderSigns(); renderDemo(); renderLibrary(); showProgress(); syncInterest();
+  if (steps.length && step === 2) renderReview();
   dispatchEvent(new Event('st-lang'));
 }
 $('lang').onclick = () => {

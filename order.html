@@ -14,12 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="Suture Trainer">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/figtree-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <a class="skip" href="#main" data-ar="ادخل على المحتوى">Skip to content</a>
 <header class="top"></header>
-<script src="layout.js?v=16"></script>
+<script src="layout.js?v=17"></script>
 
 <main id="main">
 <section class="order">
@@ -37,31 +37,53 @@
       </div>
       <form id="form" novalidate>
         <p class="notice" id="preview-note" hidden data-ar="دي نسخة للمعاينة، فالطلب هنا مش بيتسجل. هيشتغل على اللينك الرسمي.">This is a preview, so orders are not saved here. The form works on the live site.</p>
+        <ol class="order-steps wide" id="order-steps">
+          <li aria-current="step"><span data-ar="الباقة">Package</span></li>
+          <li><span data-ar="بياناتك">Your details</span></li>
+          <li><span data-ar="المراجعة">Review</span></li>
+        </ol>
+        <div class="step">
         <fieldset>
           <legend data-ar="عايز إيه؟">What would you like?</legend>
           <div class="choices">
-            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span lang="en">Standard</span></label>
-            <label><input type="radio" name="interest" id="i-premium" value="premium"><span lang="en">Premium</span></label>
+            <label><input type="radio" name="interest" id="i-starter" value="starter" checked><span class="with-box" lang="en"><img src="assets/box-white-front.webp" width="1200" height="800" alt="">Standard</span></label>
+            <label><input type="radio" name="interest" id="i-premium" value="premium"><span class="with-box" lang="en"><img src="assets/box-navy-front.webp" width="1200" height="800" alt="">Premium</span></label>
             <label><input type="radio" name="interest" id="i-refill" value="refill"><span data-ar="ماكتات بس">Boards only</span></label>
             <label><input type="radio" name="interest" id="i-course" value="course"><span data-ar="كورس عملي">Hands-on course</span></label>
             <label><input type="radio" name="interest" id="i-institution" value="institution"><span data-ar="جامعة أو مركز">University or centre</span></label>
           </div>
           <p class="pick-note" id="pick-note"></p>
         </fieldset>
-        <div class="field"><label for="name" data-ar="الاسم">Name</label><input id="name" name="full_name" autocomplete="name" maxlength="80" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
-        <div class="field"><label for="phone" data-ar="رقم الموبايل">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phone-e"><p class="err" id="phone-e"></p></div>
+        <div class="field" id="qty-box"><label for="qty" data-ar="العدد">Quantity</label><input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="5000" value="1" dir="ltr" aria-describedby="qty-e"><p class="err" id="qty-e"></p></div>
+        </div>
+        <div class="step" hidden>
+        <div class="field full"><label for="name" data-ar="الاسم">Name</label><input id="name" name="full_name" autocomplete="name" maxlength="80" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+        <div class="field full"><label for="phone" data-ar="رقم الموبايل">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phone-e"><p class="err" id="phone-e"></p></div>
         <div class="field"><label for="field" data-ar="المجال">Field</label>
           <select id="field" name="field" aria-describedby="field-e"><option value="" data-ar="اختار">Choose</option><option value="human" data-ar="طب بشري">Human medicine</option><option value="vet" data-ar="طب بيطري">Veterinary medicine</option><option value="dental" data-ar="طب أسنان">Dentistry</option><option value="other" data-ar="حاجة تانية">Other</option></select><p class="err" id="field-e"></p></div>
         <div class="field"><label for="org" data-ar="الجامعة أو المكان <small>(اختياري)</small>">University or workplace <small>(optional)</small></label><input id="org" name="organization" autocomplete="organization" maxlength="120"></div>
-        <div class="field" id="qty-box"><label for="qty" data-ar="العدد">Quantity</label><input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="5000" value="1" dir="ltr" aria-describedby="qty-e"><p class="err" id="qty-e"></p></div>
+        <div class="wide delivery" id="delivery">
+          <h2 data-ar="التوصيل فين؟">Where should we deliver?</h2>
+          <div class="field"><label for="gov" data-ar="المحافظة">Governorate</label>
+            <select id="gov" name="governorate" aria-describedby="gov-e"><option value="" data-ar="اختار">Choose</option><option value="القاهرة" data-ar="القاهرة">Cairo</option><option value="الجيزة" data-ar="الجيزة">Giza</option><option value="الإسكندرية" data-ar="الإسكندرية">Alexandria</option><option value="القليوبية" data-ar="القليوبية">Qalyubia</option><option value="الدقهلية" data-ar="الدقهلية">Dakahlia</option><option value="الشرقية" data-ar="الشرقية">Sharqia</option><option value="الغربية" data-ar="الغربية">Gharbia</option><option value="المنوفية" data-ar="المنوفية">Monufia</option><option value="البحيرة" data-ar="البحيرة">Beheira</option><option value="كفر الشيخ" data-ar="كفر الشيخ">Kafr El Sheikh</option><option value="دمياط" data-ar="دمياط">Damietta</option><option value="بورسعيد" data-ar="بورسعيد">Port Said</option><option value="الإسماعيلية" data-ar="الإسماعيلية">Ismailia</option><option value="السويس" data-ar="السويس">Suez</option><option value="الفيوم" data-ar="الفيوم">Fayoum</option><option value="بني سويف" data-ar="بني سويف">Beni Suef</option><option value="المنيا" data-ar="المنيا">Minya</option><option value="أسيوط" data-ar="أسيوط">Assiut</option><option value="سوهاج" data-ar="سوهاج">Sohag</option><option value="قنا" data-ar="قنا">Qena</option><option value="الأقصر" data-ar="الأقصر">Luxor</option><option value="أسوان" data-ar="أسوان">Aswan</option><option value="البحر الأحمر" data-ar="البحر الأحمر">Red Sea</option><option value="الوادي الجديد" data-ar="الوادي الجديد">New Valley</option><option value="مطروح" data-ar="مطروح">Matrouh</option><option value="شمال سيناء" data-ar="شمال سيناء">North Sinai</option><option value="جنوب سيناء" data-ar="جنوب سيناء">South Sinai</option></select><p class="err" id="gov-e"></p></div>
+          <div class="field"><label for="address" data-ar="العنوان بالتفصيل">Full address</label><textarea id="address" name="address" rows="3" maxlength="300" autocomplete="street-address" aria-describedby="address-hint address-e"></textarea>
+            <p class="hint" id="address-hint" data-ar="المنطقة، والشارع، ورقم العمارة والشقة، وعلامة مميزة قريبة.">Area, street, building and flat number, and a landmark nearby.</p><p class="err" id="address-e"></p></div>
+        </div>
         <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        </div>
+        <div class="step" hidden>
+        <div class="wide"><h2 id="review-title" tabindex="-1" data-ar="راجع طلبك">Check your order</h2><dl class="review" id="review"></dl></div>
         <div class="field wide"><label class="check"><input type="checkbox" id="consent" aria-describedby="consent-e"><span data-ar="موافق إن فريق Suture Trainer يحفظ بياناتي ويكلمني بخصوص الطلب ده بس.">Suture Trainer may save my details and call me about this order only.</span></label><p class="err" id="consent-e"></p></div>
-        <div class="wide"><button class="btn" id="send">Order</button><p class="status" id="status" role="status"></p></div>
+        </div>
+        <div class="wide nav"><button type="button" class="btn line" id="back" hidden data-ar="رجوع">Back</button><button class="btn" id="send">Continue</button><p class="status" id="status" role="status"></p></div>
       </form>
       <div class="done" id="done" tabindex="-1" hidden>
-        <h3 data-ar="الطلب اتسجل">Order received</h3>
+        <h2 data-ar="الطلب اتسجل">Order received</h2>
         <p id="done-text"></p>
-        <button class="btn line" id="again" type="button" data-ar="سجّل طلب تاني">Place another order</button>
+        <p class="order-no"><span data-ar="رقم طلبك">Your order number</span><b id="order-code" dir="ltr"></b></p>
+        <h3 data-ar="اللي هيحصل بعد كده">What happens next</h3>
+        <ol class="next-steps" id="next-steps"></ol>
+        <div class="actions"><a class="btn" id="order-wa" href="contact.html" target="_blank" rel="noopener" data-ar="اسأل عن طلبك على واتساب">Ask about it on WhatsApp</a><button class="btn line" id="again" type="button" data-ar="سجّل طلب تاني">Place another order</button></div>
       </div>
     </div>
   </section>
@@ -69,7 +91,7 @@
 
 <footer></footer>
 <nav class="tabbar" aria-label="App"></nav>
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

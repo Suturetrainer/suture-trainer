@@ -19,3 +19,4 @@ When you add a page, list it in `sw.js` and change the version name at the top. 
 
 Run locally with `python3 -m http.server` and open http://localhost:8000.
 Orders and questions appear in Supabase under Table Editor > reservations.
+Follow an order up by changing its `status` there: new, called, confirmed, delivered or cancelled. `team_note` is for the team. Visitors cannot write either one.
