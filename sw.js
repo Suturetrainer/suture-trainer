@@ -1,13 +1,13 @@
 // Keeps the app working offline. Fresh files are used whenever there is a connection.
-const CACHE = 'suture-trainer-v14';
+const CACHE = 'suture-trainer-v15';
 const FILES = [
   './', 'product.html', 'how-to-use.html', 'videos.html', 'patterns.html', 'stitch.html', 'universities.html',
   'faq.html', 'contact.html', 'order.html', 'install.html',
-  'style.css?v=13', 'layout.js?v=13', 'app.js?v=13', 'config.js?v=13', 'manifest.webmanifest',
+  'style.css?v=14', 'layout.js?v=14', 'app.js?v=14', 'config.js?v=14', 'manifest.webmanifest',
   'assets/figtree-latin-wght-normal.woff2', 'assets/figtree-latin-wght-italic.woff2',
   'assets/alexandria-arabic-wght-normal.woff2', 'assets/alexandria-latin-wght-normal.woff2',
   'assets/logo.webp', 'assets/kit.jpg', 'assets/film.jpg',
-  'assets/tool-holder.webp', 'assets/tool-scissors.webp', 'assets/tool-forceps.webp', 'assets/tool-dissect.webp', 'assets/tool-suture.webp', 'assets/tool-case.webp', 'assets/hero-mobile.jpg', 'assets/guided.png', 'assets/blank.png',
+  'assets/tool-holder.webp', 'assets/tool-scissors.webp', 'assets/tool-forceps.webp', 'assets/tool-scalpel.webp', 'assets/tool-suture.webp', 'assets/tool-case.webp', 'assets/hero-mobile.jpg', 'assets/guided.png', 'assets/blank.png',
   'assets/belt.jpg', 'assets/fix-thigh.jpg', 'assets/fix-arm.jpg', 'assets/fix-table.jpg', 'assets/blindfold.jpg', 'assets/icon.svg', 'assets/app-192.png', 'assets/app-512.png',
 ];
 self.addEventListener('install', e => e.waitUntil(

@@ -207,7 +207,7 @@ section h2{scroll-margin-top:6rem}
 .kit-pics img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 .tool-pics{display:flex;justify-content:space-around;align-items:center}
 .tool-pics img{width:auto;height:6.6rem;filter:drop-shadow(2px 4px 3px rgb(16 32 58/.28))}
-.premium .kit-pics img{max-height:3.6rem;object-fit:contain}.premium .tool-pics img[src*=suture]{height:4.4rem}.premium .tool-pics img[src*=case]{height:3.6rem}.premium .tool-pics{gap:.3rem}
+.premium .kit-pics img{max-height:3.6rem;object-fit:contain}.tool-pics img[src*=suture]{height:4.4rem}.premium .tool-pics img[src*=case]{height:3.6rem}.premium .tool-pics{gap:.3rem}
 .pack ul{flex:1;display:grid;align-content:start;gap:.45rem}
 .pack ul li{display:flex;gap:.7rem;line-height:1.45}
 .pack ul li::before{content:"\2713";font-weight:800}
