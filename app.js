@@ -468,6 +468,8 @@ if (preview && form) { $('preview-note').hidden = false; $('send').disabled = tr
 const picked = () => form.elements.interest.value;
 const delivers = () => ['starter', 'premium', 'refill'].includes(picked()); // the others need no address
 
+const PRICES = { starter: 250, premium: 600 }; // EGP. Boards only has no price yet.
+
 // The order form is three steps: package, details, review. The contact form has none.
 const steps = form ? [...form.querySelectorAll('.step')] : [];
 let step = 0, orderCode = '';
@@ -501,10 +503,9 @@ function renderReview() {
   const lines = [
     [L('Package', 'الباقة'), form.querySelector('[name=interest]:checked + span').textContent, 0],
     ...(row.interest === 'course' ? [] : [[L('Quantity', 'العدد'), row.quantity, 0]]),
-    // Only Standard has an expected price so far. Delivery is agreed on the call.
-    ...(delivers() ? [[L('Price', 'السعر'), row.interest === 'starter'
-      ? L(`Expected EGP ${(200 * row.quantity).toLocaleString('en')}, before delivery`, `المتوقع ${(200 * row.quantity).toLocaleString('en')} جنيه، غير التوصيل`)
-      : L('We tell you on the call', 'هنبلغك بيه في المكالمة'), null]] : []),
+    ...(delivers() ? [[L('Price', 'السعر'), !PRICES[row.interest]
+      ? L('We tell you on the call', 'هنبلغك بيه في المكالمة')
+      : L(`EGP ${(PRICES[row.interest] * row.quantity).toLocaleString('en')}, delivery not included`, `${(PRICES[row.interest] * row.quantity).toLocaleString('en')} جنيه، من غير التوصيل`), null]] : []),
     [L('Name', 'الاسم'), row.full_name, 1], [L('Mobile number', 'رقم الموبايل'), row.phone, 1],
     [L('Field', 'المجال'), text($('field')), 1],
     ...(row.organization ? [[L('University or workplace', 'الجامعة أو المكان'), row.organization, 1]] : []),
@@ -529,7 +530,7 @@ const newCode = () => 'ST-' + Array.from(crypto.getRandomValues(new Uint8Array(6
 function renderDone(row) {
   $('order-code').textContent = row.order_code;
   const when = delivers()
-    ? [L(`We call you on ${row.phone} when your box is ready, with the final price and the delivery cost.`, `هنكلمك على ${row.phone} لما علبتك تبقى جاهزة، ونبلغك بالسعر النهائي وتكلفة التوصيل.`),
+    ? [L(`We call you on ${row.phone} when your box is ready, with the delivery cost and the full total.`, `هنكلمك على ${row.phone} لما علبتك تبقى جاهزة، ونبلغك بتكلفة التوصيل والإجمالي.`),
       L('You confirm or cancel on the call. Nothing is paid before that.', 'تأكد أو تلغي في المكالمة. مفيش أي دفع قبلها.'),
       L('We agree the payment and the delivery date with you.', 'نتفق معاك على طريقة الدفع وميعاد التوصيل.')]
     : [L(`We call you on ${row.phone} with the details.`, `هنكلمك على ${row.phone} بالتفاصيل.`), L('You decide then. Nothing is paid now.', 'ساعتها تقرر. مفيش أي دفع دلوقتي.')];
