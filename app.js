@@ -563,6 +563,26 @@ if (setFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navig
   new IntersectionObserver(([e]) => { if (e.isIntersecting) setFilm.play().catch(() => {}); else setFilm.pause(); }, { threshold: .4 }).observe(setFilm);
 }
 
+/* ---------- The printed boxes: press one to see its back ---------- */
+document.querySelectorAll('.turn').forEach(btn => {
+  const img = btn.querySelector('img'), label = btn.querySelector('.turn-label');
+  let back = false;
+  const say = () => {
+    label.textContent = back ? L('Show the front', 'وريني الوش') : L('Show the back', 'وريني الضهر');
+    const navy = btn.dataset.box === 'navy';
+    img.alt = (navy ? L('The navy box', 'العلبة الكحلي') : L('The white and yellow box', 'العلبة البيضا والصفرا')) + (back ? L(', back', '، من الضهر') : L(', front', '، من قدام'));
+  };
+  btn.onclick = async () => {
+    back = !back; say();
+    const next = new Image(); next.src = `assets/box-${btn.dataset.box}-${back ? 'back' : 'front'}.webp`;
+    btn.classList.add('flip-out');
+    await Promise.all([next.decode().catch(() => {}), new Promise(r => setTimeout(r, 250))]);
+    img.src = next.src; img.height = img.dataset[back ? 'back' : 'front'];
+    btn.classList.remove('flip-out');
+  };
+  say(); addEventListener('st-lang', say);
+});
+
 /* ---------- Installable app: install.html ---------- */
 const ua = navigator.userAgent;
 const device = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iphone'
@@ -691,6 +711,7 @@ function setLang(next) {
   document.querySelectorAll('.err').forEach(p => { p.textContent = ''; });
   pads.splice(0).forEach(p => p.stop());
   renderStitchLinks(); renderPractice(); renderSigns(); renderDemo(); renderLibrary(); showProgress(); syncInterest();
+  dispatchEvent(new Event('st-lang'));
 }
 $('lang').onclick = () => {
   setLang(L('ar', 'en'));
