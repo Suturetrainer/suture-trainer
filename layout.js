@@ -24,7 +24,7 @@
   const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
   document.querySelector('header.top').innerHTML = `
-    <a class="logo" href="./"><img src="assets/logo.webp" width="660" height="234" alt="Suture Trainer"></a>
+    <a class="logo" href="./"><img src="assets/logo.webp" width="720" height="300" alt="Suture Trainer"></a>
     <nav aria-label="Main">${PAGES.map(link).join('')}</nav>
     <button type="button" class="lang" id="lang" lang="ar">عربي</button>
     <a class="btn small" href="order.html">${icon(ORDER[3])}<span data-ar="اطلب دلوقتي">Order now</span></a>`;
@@ -32,7 +32,7 @@
   // app.js puts these in place once the rest of the page exists.
   window.ST_LAYOUT = {
     footer: `<div class="wrap">
-      <a href="./"><img src="assets/logo.webp" width="660" height="234" alt="Suture Trainer"></a>
+      <a href="./"><img src="assets/logo.webp" width="720" height="300" alt="Suture Trainer"></a>
       <nav aria-label="Footer">${[...PAGES, ORDER].map(link).join('')}<a href="install.html" data-ar="سطّب الأبلكيشن">Install the app</a></nav>
       <ul class="reach"></ul>
     </div>`,
