@@ -457,7 +457,7 @@ const LIBRARY = [
   { en: 'Suture techniques', ar: 'الغرز', items: STITCHES.map(s => ({ id: s.id, en: s.en, ar: s.ar, art: () => stitchArt(s), board: `${stitchUrl(s)}` })) },
   { en: 'The kit and the code', ar: 'العلبة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
-    { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
+    { id: 'fixing', en: 'Strapped to your thigh', ar: 'الماكت متثبت على الفخذ', img: 'fix-thigh-film.webp', film: 'assets/fix-thigh.mp4', read: 'how-to-use.html#fix' },
     { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'boxes.jpg', film: 'assets/meet-2.mp4', read: 'product.html' },
     { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'standard-film.webp', film: 'assets/standard-open.mp4', read: 'product.html' } ] },
 ];
