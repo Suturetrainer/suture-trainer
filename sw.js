@@ -1,14 +1,14 @@
 // Keeps the app working offline. Fresh files are used whenever there is a connection.
-const CACHE = 'suture-trainer-v26';
+const CACHE = 'suture-trainer-v27';
 const FILES = [
   './', 'product.html', 'how-to-use.html', 'videos.html', 'patterns.html', 'stitch.html', 'universities.html',
   'faq.html', 'contact.html', 'order.html', 'install.html',
-  'style.css?v=24', 'layout.js?v=24', 'app.js?v=24', 'config.js?v=24', 'manifest.webmanifest',
+  'style.css?v=25', 'layout.js?v=25', 'app.js?v=25', 'config.js?v=25', 'manifest.webmanifest',
   'assets/figtree-latin-wght-normal.woff2', 'assets/figtree-latin-wght-italic.woff2',
   'assets/alexandria-arabic-wght-normal.woff2', 'assets/alexandria-latin-wght-normal.woff2',
   'assets/logo.webp', 'assets/home-2.webp', 'assets/standard-film.webp', 'assets/premium-film.webp', 'assets/boxes.jpg',
   'assets/tool-holder.webp', 'assets/tool-scissors.webp', 'assets/tool-tissue-forceps.webp', 'assets/tool-scalpel.webp', 'assets/tool-suture.webp', 'assets/guided.png', 'assets/blank.png',
-  'assets/belt.jpg', 'assets/fix-thigh.jpg', 'assets/fix-thigh-film.webp', 'assets/fix-arm.jpg', 'assets/fix-board.jpg', 'assets/blindfold.jpg', 'assets/standard-set.webp', 'assets/premium-set.webp', 'assets/box-white-front.webp', 'assets/box-white-back.webp', 'assets/box-navy-front.webp', 'assets/box-navy-back.webp', 'assets/icon.svg', 'assets/app-192.png', 'assets/app-512.png',
+  'assets/belt.jpg', 'assets/fix-thigh.jpg', 'assets/fix-thigh-film.webp', 'assets/fix-arm-2.jpg', 'assets/fix-board.jpg', 'assets/blindfold.jpg', 'assets/standard-set.webp', 'assets/premium-set.webp', 'assets/box-white-front.webp', 'assets/box-white-back.webp', 'assets/box-navy-front.webp', 'assets/box-navy-back.webp', 'assets/icon.svg', 'assets/app-192.png', 'assets/app-512.png',
 ];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
