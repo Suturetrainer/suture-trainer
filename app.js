@@ -458,23 +458,26 @@ const LIBRARY = [
   { en: 'The kit and the code', ar: 'العلبة والكود', items: [
     { id: 'coding', en: 'Understanding the coding system', ar: 'افهم نظام الأكواد', art: () => stitchArt(STITCHES[0]), board: 'how-to-use.html#path' },
     { id: 'fixing', en: 'How to fix the board', ar: 'إزاي تثبّت الماكت', img: 'fix-thigh.jpg', read: 'how-to-use.html#fix' },
-    { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'film.jpg', film: 'assets/film.mp4', read: 'product.html' },
-    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'standard-film.jpg', film: 'assets/standard-film.mp4', read: 'product.html' } ] },
+    { id: 'meet', en: 'Meet Suture Trainer', ar: 'اتعرّف على Suture Trainer', img: 'boxes.jpg', film: 'assets/meet-2.mp4', read: 'product.html' },
+    { id: 'unboxing', en: 'Unboxing the kit', ar: 'فتح العلبة', img: 'standard-film.webp', film: 'assets/standard-open.mp4', read: 'product.html' } ] },
 ];
 function renderLibrary() {
   if (!$('library')) return;
   $('library').innerHTML = LIBRARY.map(g => `<h2>${L(g.en, g.ar)}</h2><ul class="cards vids" style="--n:${g.items.length}">${g.items.map(v => {
     const film = VIDEOS[v.id] || v.film, plays = film || v.board;
-    return `<li><a href="${film || v.board || v.read}"><span class="skin ${/hero|fix|film/.test(v.img) ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
+    return `<li><a href="${film || v.board || v.read}"><span class="skin ${/fix|film|boxes/.test(v.img) ? 'photo' : ''}">${v.art ? v.art() : `<img src="assets/${v.img}" alt="" loading="lazy">`}${plays ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>' : ''}</span>
       <span class="card-text"><b>${L(v.en, v.ar)}</b><span class="more">${film ? L('Watch the video', 'شوف الفيديو') : v.board ? L('Play on the board', 'شغّلها على الماكت') : L('Video not filmed yet. Read it for now', 'الفيديو لسه ماتصورش. اقراها دلوقتي')}</span></span></a></li>`;
   }).join('')}</ul>`).join('');
   // Our own films open over the page; YouTube links leave it.
-  $('library').querySelectorAll('a[href$=".mp4"]').forEach(a => { a.onclick = e => { e.preventDefault(); openFilm(a.getAttribute('href')); }; });
+  $('library').querySelectorAll('a[href$=".mp4"]').forEach(a => { a.onclick = e => { e.preventDefault(); openFilm(a.getAttribute('href'), a.querySelector('img').src); }; });
+  if (!calmly) pageLoaded.then(() => LIBRARY.flatMap(g => g.items).filter(v => v.film).forEach(v => wholeFilm(v.film).catch(() => {})));
 }
-function openFilm(src) {
+function openFilm(src, picture) {
   const box = document.createElement('dialog');
   box.className = 'film-box';
-  box.innerHTML = `<button type="button" aria-label="${L('Close', 'اقفل')}">×</button><video src="${src}" controls autoplay loop muted playsinline></video>`;
+  box.innerHTML = `<button type="button" aria-label="${L('Close', 'اقفل')}">×</button><video poster="${picture}" loop muted playsinline></video>`;
+  const film = box.querySelector('video');
+  wholeFilm(src).then(url => { film.src = url; film.controls = true; return film.play(); }).catch(() => {});
   box.onclose = () => box.remove();
   box.onclick = e => { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); };
   document.body.append(box);
@@ -656,26 +659,38 @@ form?.addEventListener('submit', async e => {
 });
 if (form) $('again').onclick = () => { $('done').hidden = true; form.hidden = false; if (asking) $('name').focus(); else showStep(0); };
 
-/* ---------- Home film ---------- */
-const film = $('film');
-if (film) {
+/* ---------- Films ----------
+   Each film is fetched whole in the background and starts only when all of it is here.
+   Until then its picture shows, so nobody sees a spinner or a film that stops halfway. */
+const calmly = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
+const pageLoaded = new Promise(go => { if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
+const fetched = {};
+function wholeFilm(src) {
+  return fetched[src] ||= fetch(src)
+    .then(res => { if (!res.ok) throw new Error(res.status); return res.blob(); })
+    .then(blob => URL.createObjectURL(blob))
+    .catch(err => { delete fetched[src]; throw err; });
+}
+document.querySelectorAll('video[data-src]').forEach(film => {
+  const src = (innerWidth <= 720 && film.dataset.small) || film.dataset.src, btn = film.parentElement.querySelector('.film-btn');
+  let wanted = !calmly, onScreen = false;
   const icon = () => {
-    $('film-btn').innerHTML = `<svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${film.paused ? 'M8 5v14l11-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z'}"/></svg>`;
-    $('film-btn').ariaLabel = film.paused ? L('Play the video', 'شغّل الفيديو') : L('Pause the video', 'وقّف الفيديو');
+    btn.innerHTML = `<svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${wanted ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'}"/></svg>`;
+    btn.ariaLabel = wanted ? L('Pause the video', 'وقّف الفيديو') : L('Play the video', 'شغّل الفيديو');
   };
-  film.onplay = film.onpause = icon;
-  film.src = `assets/kit${innerWidth <= 720 ? '-m' : ''}.mp4`;
-  $('film-btn').onclick = () => { if (film.paused) film.play().catch(icon); else film.pause(); };
-  icon();
-  // The still picture stays for people who turned motion off or are saving data.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) film.play().catch(icon);
-}
-
-/* ---------- Package films: each plays only while it is on screen ---------- */
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
-  const seen = new IntersectionObserver(all => all.forEach(({ target, isIntersecting }) => { if (isIntersecting) target.play().catch(() => {}); else target.pause(); }), { threshold: .4 });
-  document.querySelectorAll('.films video').forEach(v => seen.observe(v));
-}
+  const stop = () => { wanted = false; icon(); };
+  const update = async () => {
+    if (!wanted || !onScreen) { film.pause(); return; }
+    try {
+      if (!film.src) { const url = await wholeFilm(src); film.src ||= url; }
+      if (wanted && onScreen) await film.play();
+    } catch (err) { if (err.name !== 'AbortError') stop(); } // offline, or the phone blocks autoplay: the picture and the play button stay
+  };
+  btn.onclick = () => { wanted = !wanted; icon(); update(); };
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; pageLoaded.then(update); }, { threshold: .3 }).observe(film);
+  if (!calmly) pageLoaded.then(() => wholeFilm(src)).catch(() => {});
+  icon(); addEventListener('st-lang', icon);
+});
 
 /* ---------- The printed boxes: press one to see its back ---------- */
 document.querySelectorAll('.turn').forEach(btn => {
