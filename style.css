@@ -599,3 +599,17 @@ footer p{font-size:.88rem;line-height:1.9}footer .reach{margin:0;font-size:.92re
 }
 
 @media(min-width:721px){[data-stitch-cards]{grid-template-columns:repeat(3,1fr)}.tiles.all .skin{flex-basis:4.6rem;height:4.6rem}}
+
+/* ---------- Six stitch posters ---------- */
+.posters{margin-block:0 1.6rem;padding:1.3rem 1.5rem;border-radius:1rem;background:#fff;border:2px solid var(--yellow)}
+.posters[hidden]{display:none}
+.posters h2{font-size:1.35rem;margin:0}
+.posters ol{list-style:none;margin:.9rem 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem}
+.posters li{display:grid;justify-items:center;align-content:start;gap:.35rem;text-align:center;font-size:.85rem;line-height:1.35;color:#4a5b75}
+.posters li b{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;border:2px dashed #9fb2cb;font-size:1rem}
+.posters li.got{color:var(--ink);font-weight:600}.posters li.got b{background:var(--yellow);border:2px solid var(--yellow);color:var(--ink)}
+.posters p{margin:0}.posters .keep{margin-top:.5rem;font-size:.9rem}
+.posters .actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:.9rem}
+.voucher{padding:.55rem 1rem;border:2px dashed var(--ink);border-radius:.6rem;font-size:1.25rem;letter-spacing:.06em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:720px){.posters{padding:1rem;margin-bottom:1rem}.posters ol{grid-template-columns:repeat(3,1fr)}}

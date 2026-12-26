@@ -490,8 +490,87 @@ if ($('interns')) $('interns').innerHTML = Array.from({ length: 151 }, (_, n) =>
   return `<svg viewBox="0 0 24 24"><path d="M12 1v22" stroke="${open ? '#e7a39e' : '#a9c9d0'}" stroke-width="${open ? 5 : 1.5}"/><path d="M3 12h18" transform="rotate(${tilt} 12 12)" stroke="${open ? '#b3261e' : '#1c5fbf'}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 }).join('');
 
+/* ---------- The six stitch posters ----------
+   A poster's QR link carries a secret code (?p=). The database checks it, adds that stitch to this visitor's
+   collection and, after the sixth, gives a discount code. Opening a stitch from the menu adds nothing.
+   Nothing shows until the offer is switched on in the poster_offer table. */
+const cfg = window.ST_CONFIG;
+let offer = null; // what the database last said: { active, amount, stitches, collection, voucher, used }
+async function ask(name, body) {
+  const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST', signal: AbortSignal.timeout(12000),
+    headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+async function loadOffer() {
+  const scanned = query.get('p'), kept = query.get('c'), list = k => (store.get(k) || '').split(',').filter(Boolean);
+  // A saved link brings an earlier collection back, and posters scanned on this phone since then are added to it.
+  const again = kept && kept !== store.get('st-posters') ? list('st-codes') : [];
+  if (kept) store.set('st-posters', kept);
+  if (scanned || kept) {
+    // Out of the address bar, so a shared link does not hand on the poster's code.
+    const url = new URL(location.href);
+    url.searchParams.delete('p'); url.searchParams.delete('c');
+    history.replaceState(null, '', url);
+  }
+  // A scan made without a connection waits here for the next visit.
+  let waiting = [...new Set([...again, ...list('st-scans'), ...(scanned ? [scanned] : [])])];
+  store.set('st-scans', waiting.join(','));
+  const mine = store.get('st-posters');
+  if (!waiting.length && !mine && !$('voucher')) return;
+  for (const token of waiting.length ? waiting : [null]) {
+    offer = await ask('poster_scan', { p_token: token, p_collection: store.get('st-posters') || null });
+    if (offer.collection) store.set('st-posters', offer.collection);
+    if (offer.stitch) store.set('st-codes', [...new Set([...list('st-codes'), token])].join(','));
+    waiting = waiting.filter(t => t !== token);
+    store.set('st-scans', waiting.join(','));
+  }
+  renderPosters(); renderVoucher();
+  if (scanned && offer.stitch && $('posters') && !$('posters').hidden) $('posters').scrollIntoView({ block: 'center' });
+}
+function renderPosters() {
+  const box = $('posters');
+  if (!box) return;
+  box.hidden = !(offer?.active && offer.collection);
+  if (box.hidden) return;
+  const n = offer.stitches.length, all = n === STITCHES.length;
+  const keep = new URL('patterns.html?c=' + offer.collection, location.href).href;
+  box.innerHTML = `<h2>${all ? L('You found all six posters', 'جمعت الست بوسترات') : L(`Stitch posters: ${n} of 6`, `بوسترات الغرز: ${n} من 6`)}</h2>
+    <ol>${STITCHES.map((s, i) => { const got = offer.stitches.includes(s.id); return `<li class="${got ? 'got' : ''}"><b>${got ? '✓' : i + 1}</b><span>${L(s.en, s.ar)}</span><span class="sr">${got ? L('collected', 'اتجمعت') : L('not yet', 'لسه')}</span></li>`; }).join('')}</ol>
+    ${offer.used ? `<p>${L('You have used your discount code.', 'استخدمت كود الخصم بتاعك.')}</p>`
+      : all ? `<p>${L(`Your code takes EGP ${offer.amount} off one Standard or Premium order.`, `الكود ده بيخصم ${offer.amount} جنيه من طلب واحد Standard أو Premium.`)}</p>
+        <div class="actions"><b class="voucher" dir="ltr">${offer.voucher}</b><a class="btn" href="order.html?v=${offer.voucher}">${L('Order with this code', 'اطلب بالكود ده')}</a></div>`
+      : `<p>${L(`Scan the QR on all six and get EGP ${offer.amount} off Standard or Premium.`, `اعمل Scan للـ QR على الست بوسترات، وخد خصم ${offer.amount} جنيه على Standard أو Premium.`)}</p>
+        <p class="keep">${L('Your phone can forget this after a week.', 'الموبايل ممكن ينسى اللي جمعته بعد أسبوع.')} <a href="https://wa.me/?text=${encodeURIComponent(L('My Suture Trainer posters: ', 'بوسترات Suture Trainer بتاعتي: ') + keep)}" target="_blank" rel="noopener">${L('Send yourself the link on WhatsApp', 'ابعت لنفسك اللينك على واتساب')}</a></p>`}`;
+}
+let voucherFilled = false, discount = 0;
+function renderVoucher() {
+  if (!$('voucher')) return;
+  $('voucher-box').hidden = !offer?.active || !PRICES[picked()];
+  if (!offer?.active || voucherFilled) return;
+  voucherFilled = true;
+  $('voucher').value = query.get('v') || (!offer.used && offer.voucher) || '';
+}
+const voucherCode = () => ($('voucher') && !$('voucher-box').hidden ? $('voucher').value.trim().toUpperCase() : '');
+async function checkVoucher() {
+  const code = voucherCode();
+  discount = 0;
+  if (!code) return true;
+  let problem;
+  try {
+    discount = await ask('poster_voucher', { p_voucher: code }) || 0;
+    if (!discount) problem = L('This code is not valid, or it was used before. Correct it or clear it.', 'الكود ده مش صح أو اتستخدم قبل كده. صلّحه أو امسحه.');
+  } catch { problem = L('We could not check the code. Check your connection and try again.', 'ماقدرناش نراجع الكود. اتأكد من النت ودوس تاني.'); }
+  $('voucher-e').textContent = problem || '';
+  $('voucher').setAttribute('aria-invalid', !!problem);
+  if (problem) $('voucher').focus();
+  return !problem;
+}
+
 /* ---------- Order form and contact form ---------- */
-const form = $('form'), asking = !!$('note'), cfg = window.ST_CONFIG;
+const form = $('form'), asking = !!$('note');
 const preview = !!window.ST_PREVIEW;
 if (preview && form) { $('preview-note').hidden = false; $('send').disabled = true; }
 
@@ -525,6 +604,7 @@ function readRow() {
     organization: $('org').value.trim() || null, interest,
     note: asking ? $('note').value.trim() : null,
     quantity: asking || interest === 'course' ? 1 : Number(latin($('qty').value)), consent: $('consent').checked,
+    ...(voucherCode() ? { voucher: voucherCode() } : {}),
     ...(!asking && delivers() ? { governorate: $('gov').value, address: $('address').value.trim() } : {}),
   };
 }
@@ -536,6 +616,8 @@ function renderReview() {
     ...(delivers() ? [[L('Price', 'السعر'), !PRICES[row.interest]
       ? L('We tell you on the call', 'هنبلغك بيه في المكالمة')
       : L(`EGP ${(PRICES[row.interest] * row.quantity).toLocaleString('en')}, delivery not included`, `${(PRICES[row.interest] * row.quantity).toLocaleString('en')} جنيه، من غير التوصيل`), null]] : []),
+    ...(row.voucher && discount ? [[L('Discount', 'الخصم'), L(`EGP ${discount} with ${row.voucher}`, `${discount} جنيه بالكود ${row.voucher}`), 0],
+      [L('Total', 'الإجمالي'), L(`EGP ${(PRICES[row.interest] * row.quantity - discount).toLocaleString('en')}, delivery not included`, `${(PRICES[row.interest] * row.quantity - discount).toLocaleString('en')} جنيه، من غير التوصيل`), null]] : []),
     [L('Name', 'الاسم'), row.full_name, 1], [L('Mobile number', 'رقم الموبايل'), row.phone, 1],
     [L('Field', 'المجال'), text($('field')), 1],
     ...(row.organization ? [[L('University or workplace', 'الجامعة أو المكان'), row.organization, 1]] : []),
@@ -575,6 +657,7 @@ function syncInterest() {
   if (!asking) {
     $('qty-box').hidden = picked() === 'course';
     $('delivery').hidden = !delivers();
+    renderVoucher();
   }
   if ($('pick-note')) $('pick-note').textContent = document.querySelector(`[data-pick="${picked()}"] span`).textContent;
   if (step < 2 && !asking) { $('send').textContent = step ? L('Review the order', 'راجع الطلب') : L('Continue', 'كمّل'); return; }
@@ -634,7 +717,15 @@ form?.addEventListener('submit', async e => {
   const row = readRow();
   $('status').textContent = '';
   if (!check(row)) return;
-  if (!asking && step < 2) { showStep(step + 1); return; }
+  if (!asking && step < 2) {
+    if (!step) {
+      $('send').disabled = true;
+      const fine = await checkVoucher();
+      $('send').disabled = false;
+      if (!fine) return;
+    }
+    showStep(step + 1); return;
+  }
   if ($('website').value) return; // filled only by bots
   if (!asking) row.order_code = orderCode ||= newCode(); // kept on a retry, so one order is never saved twice
   $('send').disabled = true; $('send').textContent = L('Saving…', 'بنسجّل…');
@@ -644,15 +735,21 @@ form?.addEventListener('submit', async e => {
       headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(row),
     });
-    if (!res.ok && !(res.status === 409 && orderCode)) throw new Error(res.status);
+    if (!res.ok && !(res.status === 409 && orderCode)) {
+      const why = (await res.json().catch(() => ({}))).message;
+      throw new Error(/^voucher_/.test(why) ? why : res.status);
+    }
+    if (row.voucher && offer) { offer.used ||= row.voucher === offer.voucher; $('voucher').value = ''; discount = 0; }
     $('done-text').textContent = L(asking ? `Thank you, ${row.full_name}. We will call you on ${row.phone}.` : `Thank you, ${row.full_name}. We have your order.`, asking ? `سؤالك وصل يا ${row.full_name}. هنكلمك على ${row.phone}.` : `شكراً يا ${row.full_name}. طلبك وصلنا.`);
     if (!asking) renderDone(row);
     orderCode = '';
     form.reset();
     if (asking) syncInterest(); else showStep(0, false);
     form.hidden = true; $('done').hidden = false; $('done').focus();
-  } catch {
-    $('status').textContent = L(asking ? 'Your question was not sent. Check your connection and try again. It is still here.' : 'Your order was not saved. Check your connection and try again. Your details are still here.', asking ? 'السؤال ماتبعتش. اتأكد من النت ودوس تاني، كلامك لسه مكتوب.' : 'الطلب ماتسجلش. اتأكد من النت ودوس تاني، بياناتك لسه مكتوبة.');
+  } catch (err) {
+    $('status').textContent = err.message === 'voucher_phone' ? L('This mobile number already has an order with a discount code. Go back and clear the code to order without it.', 'الرقم ده عليه طلب بكود خصم قبل كده. ارجع امسح الكود واطلب من غيره.')
+      : err.message === 'voucher_invalid' ? L('The discount code was used before. Go back and clear it to order without it.', 'كود الخصم اتستخدم قبل كده. ارجع امسحه واطلب من غيره.')
+      : L(asking ? 'Your question was not sent. Check your connection and try again. It is still here.' : 'Your order was not saved. Check your connection and try again. Your details are still here.', asking ? 'السؤال ماتبعتش. اتأكد من النت ودوس تاني، كلامك لسه مكتوب.' : 'الطلب ماتسجلش. اتأكد من النت ودوس تاني، بياناتك لسه مكتوبة.');
     syncInterest();
   }
   $('send').disabled = false;
@@ -842,7 +939,7 @@ function setLang(next) {
   if (here) nav.scrollLeft += here.getBoundingClientRect().left + here.offsetWidth / 2 - innerWidth / 2;
   document.querySelectorAll('.err').forEach(p => { p.textContent = ''; });
   pads.splice(0).forEach(p => p.stop());
-  renderStitchLinks(); renderPractice(); renderSigns(); renderDemo(); renderLibrary(); showProgress(); syncInterest();
+  renderStitchLinks(); renderPractice(); renderSigns(); renderDemo(); renderLibrary(); showProgress(); renderPosters(); syncInterest();
   if (steps.length && step === 2) renderReview();
   dispatchEvent(new Event('st-lang'));
 }
@@ -854,4 +951,5 @@ setLang(document.documentElement.lang); // layout.js has already read the saved 
 document.documentElement.classList.add('ready');
 // The stitch pictures are drawn after loading, so go to the linked part once they are in place.
 openHash();
+loadOffer().catch(() => {}); // offline: the scan is kept for the next visit
 }
