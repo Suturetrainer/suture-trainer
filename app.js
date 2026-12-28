@@ -36,24 +36,43 @@ ROWS.forEach((y, r) => {
 
 const STITCHES = [
   { id: 'interrupted', en: 'Simple interrupted', ar: 'المنفصلة', code: '120', repeat: ['340', '560', '780'],
+    fits: ['straight', 'long'],
     use: ['Most wounds, because each stitch has its own knot.', 'أغلب الجروح، لأن كل غرزة بعقدتها.'],
     con: ['Slower than a continuous stitch.', 'أبطأ من المتصلة.'] },
   { id: 'continuous', en: 'Continuous (running)', ar: 'المتصلة', code: '01234', sup: '²', repeat: ['5678'], joined: true,
+    fits: ['straight', 'long'],
     use: ['Long wounds with little tension, because it is fast.', 'الجروح الطويلة اللي جلدها مش مشدود، لأنها سريعة.'],
     con: ['If the thread breaks, the whole line can open.', 'لو الخيط اتقطع، ممكن الخياطة كلها تفك.'] },
   { id: 'ford', en: 'Ford interlocking', ar: 'المتصلة المتشابكة', code: '012/34/', sup: '²', repeat: ['56/78/'], joined: true,
+    fits: ['straight', 'long'],
     use: ['Long, straight wounds. A common choice for thick skin, such as cattle.', 'الجروح الطويلة المستقيمة. اختيار شائع للجلد السميك، زي جلد الأبقار.'],
     con: ['It uses more thread than the plain running stitch and is slower to take out.', 'بتاخد خيط أكتر من المتصلة العادية، وفكّها أبطأ.'] },
   { id: 'horizontal', en: 'Horizontal mattress', ar: 'المرتبة الأفقية', code: '12430', repeat: ['56870'],
+    fits: ['gaping'],
     use: ['Skin that is fragile or under tension.', 'الجلد المشدود أو الضعيف.'],
     con: ['Pulled too tight, it can strangle the skin and leave a mark.', 'لو اتشدت زيادة، تخنق الجلد وتسيب أثر.'] },
   { id: 'vertical', en: 'Vertical mattress', ar: 'المرتبة الرأسية', code: 'AB210', repeat: ['CD430', 'EF650', 'GH870'],
+    fits: ['rolled', 'gaping'],
     use: ['Places where the skin edges tend to roll inward.', 'الأماكن اللي حروف الجلد فيها بتتني لجوه.'],
     con: ['It can leave marks, so its use on the face is limited.', 'ممكن تسيب علامات، فاستخدامها في الوش محدود.'] },
   { id: 'cruciate', en: 'Cruciate (cross)', ar: 'المتقاطعة', code: '12340', repeat: ['56780'],
+    fits: ['long', 'jagged'],
     use: ['One stitch covers the length of two.', 'غرزة واحدة تغطي مسافة غرزتين.'],
     con: ['More thread shows on the surface.', 'الخيط باين أكتر على السطح.'] },
 ];
+
+// Wound shapes seen from above, except `rolled`, which is a cut through the skin. `fits` lists the ones each stitch is described for.
+const WOUNDS = [
+  { id: 'straight', en: 'Straight', ar: 'مستقيم', art: '<path class="cut" d="M32 19v26"/>' },
+  { id: 'long', en: 'Long', ar: 'طويل', art: '<path class="cut" d="M32 6v52"/>' },
+  { id: 'jagged', en: 'Irregular', ar: 'مش منتظم', art: '<path class="cut" d="M30 9l7 9-11 7 13 8-14 8 9 6-4 9"/>' },
+  { id: 'gaping', en: 'Pulled apart', ar: 'مفتوح ومشدود', art: '<path class="gap" d="M32 9c13 13 13 33 0 46-13-13-13-33 0-46z"/><path class="pull" d="M17 32H7m4-4-4 4 4 4M47 32h10m-4-4 4 4-4 4"/>' },
+  { id: 'rolled', en: 'Edges roll in', ar: 'حروفه بتتني لجوه', art: '<path class="flesh" d="M0 25h20c9 0 11 5 11 13 0 5-4 8-8 6v20H0zM64 25H44c-9 0-11 5-11 13 0 5 4 8 8 6v20h23z"/><path class="pull" d="M0 25h20c9 0 11 5 11 13 0 5-4 8-8 6M64 25H44c-9 0-11 5-11 13 0 5 4 8 8 6"/><path class="cut" d="M32 41v17"/>' },
+  { id: 'damaged', en: 'Dirty or damaged', ar: 'ملوّث أو متهتّك', art: '<path class="gap" d="M20 16l9 4 8-7 5 9 10 3-5 9 5 9-11 2-4 9-8-6-11 3 1-11-8-7 9-6z"/><path class="dirt" d="M26 29h.1M37 27h.1M31 37h.1M42 35h.1M27 44h.1"/>' },
+];
+const woundRow = s => `<h2>${L('Wound shape', 'شكل الجرح')}</h2>
+    <ul class="wounds">${WOUNDS.map(w => { const fit = s.fits.includes(w.id), no = w.id === 'damaged'; return `<li class="${fit ? 'fit' : no ? 'no' : ''}"><svg viewBox="0 0 64 64" aria-hidden="true">${w.art}</svg><span>${L(w.en, w.ar)}${fit ? `<i class="sr">${L(', suits this stitch', '، مناسب للغرزة دي')}</i>` : ''}</span></li>`; }).join('')}</ul>
+    <p class="wound-note">${L('A dirty or badly damaged wound is often not closed straight away, whatever the stitch.', 'الجرح الملوّث أو المتهتّك غالبًا مابيتقفلش على طول، مهما كانت الغرزة.')}</p>`;
 
 const woundPath = open => {
   const w = 15 * open + 1.5;
@@ -380,7 +399,8 @@ function renderPractice() {
   $('tabs').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
   $('info').innerHTML = `<h1>${L(s.en, s.ar)}</h1>${L('', `<p class="en"><bdi>${s.en}</bdi></p>`)}
     <ol>${[...s.code].map((c, i) => `<li><b>${c}</b>${stepText(s, i)}</li>`).join('')}${s.sup ? `<li><b>${s.sup}</b>${L('Repeat to the end without cutting the thread', 'كرر لآخر الجرح من غير ما تقطع الخيط')}</li>` : ''}</ol>
-    <dl><dt>${L('Good for', 'بتنفع في')}</dt><dd>${L(...s.use)}</dd><dt>${L('Watch out', 'عيبها')}</dt><dd>${L(...s.con)}</dd></dl>`;
+    <dl><dt>${L('Good for', 'بتنفع في')}</dt><dd>${L(...s.use)}</dd><dt>${L('Watch out', 'عيبها')}</dt><dd>${L(...s.con)}</dd></dl>
+    ${woundRow(s)}`;
   $('pager').innerHTML = (prev ? `<a class="btn line" href="${stitchUrl(prev)}">${L('Previous', 'اللي قبلها')}: ${L(prev.en, prev.ar)}</a>` : `<a class="btn line" href="patterns.html">${L('All patterns', 'كل الغرز')}</a>`)
     + (next ? `<a class="btn" href="${stitchUrl(next)}">${L('Next', 'اللي بعدها')}: ${L(next.en, next.ar)}</a>` : `<a class="btn" href="order.html">${L('Practise on the real board', 'اتمرّن على الماكت الحقيقي')}</a>`);
   const lab = newPad($('lab-pad'), {
