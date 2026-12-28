@@ -57,7 +57,7 @@ const STITCHES = [
     con: ['It can leave marks, so its use on the face is limited.', 'ممكن تسيب علامات، فاستخدامها في الوش محدود.'] },
   { id: 'cruciate', en: 'Cruciate (cross)', ar: 'المتقاطعة', code: '12340', repeat: ['56780'],
     fits: ['long', 'jagged'],
-    use: ['One stitch covers the length of two.', 'غرزة واحدة تغطي مسافة غرزتين.'],
+    use: ['Long or irregular wounds. One stitch covers the length of two.', 'الجروح الطويلة أو غير المنتظمة. غرزة واحدة تغطي مسافة غرزتين.'],
     con: ['More thread shows on the surface.', 'الخيط باين أكتر على السطح.'] },
 ];
 
@@ -72,7 +72,8 @@ const WOUNDS = [
 ];
 const woundRow = s => `<h2>${L('Wound shape', 'شكل الجرح')}</h2>
     <ul class="wounds">${WOUNDS.map(w => { const fit = s.fits.includes(w.id), no = w.id === 'damaged'; return `<li class="${fit ? 'fit' : no ? 'no' : ''}"><svg viewBox="0 0 64 64" aria-hidden="true">${w.art}</svg><span>${L(w.en, w.ar)}${fit ? `<i class="sr">${L(', suits this stitch', '، مناسب للغرزة دي')}</i>` : ''}</span></li>`; }).join('')}</ul>
-    <p class="wound-note">${L('A dirty or badly damaged wound is often not closed straight away, whatever the stitch.', 'الجرح الملوّث أو المتهتّك غالبًا مابيتقفلش على طول، مهما كانت الغرزة.')}</p>`;
+    <p class="wound-note">${L('A dirty or badly damaged wound is often not closed straight away, whatever the stitch.', 'الجرح الملوّث أو المتهتّك غالبًا مابيتقفلش على طول، مهما كانت الغرزة.')}</p>
+    ${s.id === 'ford' ? '' : `<p class="source">${L('Wound shapes from', 'أشكال الجروح من')} ${[['AAFP', 'https://www.aafp.org/pubs/afp/issues/2008/1015/p945.html'], ['RACGP', 'https://www1.racgp.org.au/ajgp/2019/september/surgical-management-of-acute-lacerations'], ['University of Minnesota', 'https://open.lib.umn.edu/largeanimalsurgery/chapter/suturing-skin/']].map(([name, url]) => `<a href="${url}"><bdi>${name}</bdi></a>`).join(L(', ', '، '))}.</p>`}`;
 
 const woundPath = open => {
   const w = 15 * open + 1.5;
